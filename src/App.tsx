@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   Activity, Archive, Bot, Boxes, Brain, Cable, CheckSquare, ChevronDown,
-  CircleHelp, Command, Compass, FileText, Folder, Goal, Home, Inbox,
+  CircleHelp, Command, Compass, FileText, Folder, FolderTree, Goal, Home, Inbox,
   LayoutGrid, Library, Menu, MessageCircle, Network, PanelLeftClose,
   Search, Settings, Shield, Sparkles, Users, Workflow, X
 } from "lucide-react";
@@ -20,6 +20,7 @@ const sections = [
   { id: "connectors", label: "Connectors", icon: Workflow, group: "Manage" },
   { id: "library", label: "Library", icon: Library, group: "Manage" },
   { id: "files", label: "Files", icon: Folder, group: "Manage" },
+  { id: "organise", label: "Organise", icon: FolderTree, group: "Manage" },
   { id: "work", label: "Work", icon: CheckSquare, group: "Operate" },
   { id: "agents", label: "Agents", icon: Bot, group: "Operate" },
   { id: "knowledge", label: "Knowledge", icon: Brain, group: "Operate" },
@@ -44,6 +45,7 @@ const descriptions: Record<SectionId, string> = {
   connectors: "Manage integrations, permissions and connector operations.",
   library: "A searchable collection of saved knowledge and resources.",
   files: "Browse resources exposed by connected systems.",
+  organise: "Organise content with folders, search and shared workspace structure.",
   work: "Tasks, delegation, execution evidence and verification.",
   agents: "Register agents and inspect their declared capabilities and status.",
   knowledge: "Search and manage knowledge across authorized sources.",
