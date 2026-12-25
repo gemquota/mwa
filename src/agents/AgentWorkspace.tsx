@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { Bot, CheckCircle2, CircleAlert, Clock3, LoaderCircle, Play, Square, Wrench } from "lucide-react";
 import { parseSseFrame, type AgentEvent } from "./protocol";
 import "./agents.css";
@@ -29,7 +30,7 @@ export function AgentWorkspace() {
       setTools(current => current.map(tool => tool.id === event.id || tool.name === (event.tool || event.label) ? { ...tool, status: "completed", summary: event.summary } : tool));
     }
     if (event.type === "output" && event.text) setOutput(current => current + event.text);
-    if (event.type === "completed") { setStatus("completed"); setBusy(false); controllerRef.current = null; }
+    if (event.type === "completed") { if (event.text) setOutput(current => current + event.text); setStatus("completed"); setBusy(false); controllerRef.current = null; }
     if (event.type === "failed") { setStatus("failed"); setError(event.summary || event.text || "The Muse host reported an execution failure."); setBusy(false); controllerRef.current = null; }
   }
 
@@ -40,6 +41,7 @@ export function AgentWorkspace() {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
+    let terminalEventSeen = false;
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -48,22 +50,22 @@ export function AgentWorkspace() {
       buffer = frames.pop() || "";
       for (const frame of frames) {
         const event = parseSseFrame(frame);
-        if (event) applyEvent(event);
+        if (event) { if (event.type === "completed" || event.type === "failed") terminalEventSeen = true; applyEvent(event); }
       }
     }
     if (buffer.trim()) {
       const event = parseSseFrame(buffer);
-      if (event) applyEvent(event);
+      if (event) { if (event.type === "completed" || event.type === "failed") terminalEventSeen = true; applyEvent(event); }
     }
     if (!controller.signal.aborted && controllerRef.current === controller) {
       setBusy(false);
-      setStatus(current => current === "completed" || current === "failed" ? current : "stream-ended");
-      if (!["completed", "failed"].includes(status)) setError("The event stream ended before a terminal result. The invocation may still be running; refresh its host status before retrying.");
+      setStatus(terminalEventSeen ? "completed" : "stream-ended");
+      if (!terminalEventSeen) setError("The event stream ended before a terminal result. The invocation may still be running; refresh its host status before retrying.");
       controllerRef.current = null;
     }
   }
 
-  async function start(event: React.FormEvent) {
+  async function start(event: FormEvent) {
     event.preventDefault();
     const text = prompt.trim();
     if (!text || busy || !API_BASE) return;
