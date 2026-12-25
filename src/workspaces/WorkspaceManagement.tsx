@@ -11,6 +11,28 @@ import {
 
 type Layout = "grid" | "list";
 
+function folderPath(folderId: string | null | undefined, folders: SpaceFolder[]) {
+  const parts: string[] = [];
+  const seen = new Set<string>();
+  let current = folders.find(folder => folder.id === folderId);
+  while (current && !seen.has(current.id) && parts.length < 12) {
+    seen.add(current.id);
+    parts.unshift(current.name);
+    current = folders.find(folder => folder.id === current?.parentId);
+  }
+  return parts.join(" / ");
+}
+
+function safeHttpsUrl(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function WorkspaceManagement() {
   const [workspaces, setWorkspaces] = useState<WorkspaceRecord[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(null);
@@ -29,6 +51,7 @@ export function WorkspaceManagement() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [kind, setKind] = useState<SpaceRecord["kind"]>("space");
+  const [folderParentId, setFolderParentId] = useState<string>("");
 
   const activeWorkspace = workspaces.find(item => item.id === activeWorkspaceId) ?? null;
   const selectedSpace = spaces.find(item => item.id === selectedSpaceId) ?? null;
@@ -118,11 +141,11 @@ export function WorkspaceManagement() {
         setSelectedSpaceId(result.space.id);
         setNotice("Space created in the active workspace.");
       } else if (activeWorkspaceId && showCreate === "folder") {
-        const result = await createSpaceFolder(activeWorkspaceId, { name: name.trim() });
+        const result = await createSpaceFolder(activeWorkspaceId, { name: name.trim(), parentId: folderParentId || null });
         setFolders(current => [...current, result.folder]);
         setNotice("Folder created.");
       }
-      setShowCreate(null); setName(""); setDescription("");
+      setShowCreate(null); setName(""); setDescription(""); setFolderParentId("");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Creation failed.");
     } finally { setSaving(false); }
@@ -170,7 +193,7 @@ export function WorkspaceManagement() {
       <div className="catalogue-search"><Search size={15} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search Spaces, descriptions and hosts" /></div>
       <select aria-label="Filter by folder" value={folderFilter} onChange={event => setFolderFilter(event.target.value)}>
         <option value="all">All folders</option><option value="unfiled">Unfiled</option>
-        {folders.map(folder => <option key={folder.id} value={folder.id}>{folder.name}</option>)}
+        {folders.map(folder => <option key={folder.id} value={folder.id}>{folderPath(folder.id, folders)}</option>)}
       </select>
       <label className="archive-toggle"><input type="checkbox" checked={showArchived} onChange={event => setShowArchived(event.target.checked)} />Show archived</label>
       <div className="layout-toggle">
@@ -205,10 +228,11 @@ export function WorkspaceManagement() {
         <div><label>Authorization</label><strong>{selectedSpace.authorization}</strong></div>
         <div><label>Updated</label><strong>{new Date(selectedSpace.updatedAt).toLocaleString()}</strong></div>
       </div>
+      <div className="space-folder-breadcrumb"><label>Folder path</label><strong>{folderPath(selectedSpace.folderId, folders) || "Unfiled"}</strong></div>
       {selectedSpace.ownership === "muse-host" && (selectedSpace.hostStatus !== "available" || selectedSpace.authorization !== "authorized") &&
         <p className="space-boundary-note"><ShieldAlert size={14} />Remote launch is unavailable until the host is connected and explicitly authorizes this identity.</p>}
-      {selectedSpace.launchUrl && selectedSpace.hostStatus === "available" && selectedSpace.authorization === "authorized" &&
-        <a className="primary-button launch-space" href={selectedSpace.launchUrl} target="_blank" rel="noreferrer">Open authorized Space <ExternalLink size={14} /></a>}
+      {safeHttpsUrl(selectedSpace.launchUrl) && selectedSpace.hostStatus === "available" && selectedSpace.authorization === "authorized" &&
+        <a className="primary-button launch-space" href={safeHttpsUrl(selectedSpace.launchUrl) ?? undefined} target="_blank" rel="noopener noreferrer">Open authorized Space <ExternalLink size={14} /></a>}
       <label className="move-folder-label">Move to folder
         <select value={selectedSpace.folderId ?? ""} disabled={saving} onChange={event => void mutateSpace(selectedSpace, { folderId: event.target.value || null })}>
           <option value="">Unfiled</option>{folders.map(folder => <option key={folder.id} value={folder.id}>{folder.name}</option>)}
@@ -222,6 +246,7 @@ export function WorkspaceManagement() {
         <label>Name<input autoFocus value={name} onChange={event => setName(event.target.value)} required maxLength={100} placeholder="Give it a useful name" /></label>
         {showCreate !== "folder" && <label>Description<textarea value={description} onChange={event => setDescription(event.target.value)} rows={3} placeholder="Optional description" /></label>}
         {showCreate === "space" && <label>Content type<select value={kind} onChange={event => setKind(event.target.value as SpaceRecord["kind"])}>{["space","chat","idea","goal","connector","library","feed-topic"].map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
+        {showCreate === "folder" && <label>Parent folder<select value={folderParentId} onChange={event => setFolderParentId(event.target.value)}><option value="">Top level</option>{folders.map(folder => <option key={folder.id} value={folder.id}>{folderPath(folder.id, folders)}</option>)}</select></label>}
         <div className="create-modal-actions"><button type="button" className="subtle-button" onClick={() => setShowCreate(null)}>Cancel</button><button className="primary-button" disabled={saving || !name.trim()} type="submit">{saving ? "Saving…" : "Create"}</button></div>
       </form>
     </div>}
