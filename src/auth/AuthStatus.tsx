@@ -54,8 +54,8 @@ export function AuthUnavailableNotice() {
     <div className="auth-notice">
       <CircleUserRound size={19} />
       <div>
-        <strong>Authentication is not configured</strong>
-        <span>This deployment has no connected identity provider or session API. No local or demo account can grant access.</span>
+        <strong>Authentication or administration API unavailable</strong>
+        <span>The server did not return an authorized membership response. No local or demo account can grant access.</span>
       </div>
     </div>
   );
