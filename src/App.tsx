@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AuthStatus } from "./auth/AuthStatus";
 import { UserManagement } from "./admin/UserManagement";
+import { WorkspaceManagement } from "./workspaces/WorkspaceManagement";
 import {
   Activity, Archive, Bot, Boxes, Brain, Cable, CheckSquare, ChevronDown,
   CircleHelp, Command, Compass, FileText, Folder, FolderTree, Goal, Home, Inbox,
@@ -78,7 +79,7 @@ function App() {
           <button className="icon-button collapse-button" aria-label="Collapse navigation" onClick={() => setCollapsed(v => !v)}><PanelLeftClose size={17} /></button>
           <button className="icon-button mobile-close" aria-label="Close navigation" onClick={() => setMobileOpen(false)}><X size={18} /></button>
         </div>
-        <button className="workspace-switch"><div className="workspace-avatar">G</div><span>Workspace not selected</span><ChevronDown size={15} /></button>
+        <button className="workspace-switch" onClick={() => navigate("spaces")}><div className="workspace-avatar">G</div><span>Manage workspaces</span><ChevronDown size={15} /></button>
         <div className="nav-scroll">
           {["Workspace", "Manage", "Operate", "System"].map(group => (
             <div className="nav-group" key={group}>
@@ -114,7 +115,7 @@ function App() {
             <div><div className="eyebrow">MUSE WEB APP</div><h1>{current.label}</h1><p>{descriptions[active]}</p></div>
             <div className="heading-mark"><Icon size={23} /></div>
           </div>
-          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : <SectionPlaceholder title={current.label} />}
+          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : <SectionPlaceholder title={current.label} />}
         </section>
         <footer className="statusbar"><span><i className="status-dot" />Local shell</span><span>Backend not connected</span><span>v0.1.0</span></footer>
       </main>
@@ -132,7 +133,7 @@ function Overview({ navigate }: { navigate: (id: SectionId) => void }) {
   return <div className="overview">
     <div className="notice"><Sparkles size={17} /><div><strong>MWA shell is online</strong><span>This is the first browser-native shell. Live data, authentication and integrations are not connected yet.</span></div></div>
     <div className="metric-grid">
-      {[["Connected systems", "0"], ["Active agents", "0"], ["Open work items", "0"], ["Pending approvals", "0"]].map(([label, value]) => <div className="metric-card" key={label}><span>{label}</span><strong>{value}</strong><small>Awaiting integration</small></div>)}
+      {[[ "Connected systems", "0" ], [ "Active agents", "0" ], [ "Open work items", "0" ], [ "Pending approvals", "0" ]].map(([label, value]) => <div className="metric-card" key={label}><span>{label}</span><strong>{value}</strong><small>Awaiting integration</small></div>)}
     </div>
     <h2>Workspace</h2>
     <div className="quick-grid">{cards.map(card => { const CardIcon = card.icon; return <button className="quick-card" key={card.title} onClick={() => navigate(card.target)}><div className="quick-icon"><CardIcon size={19} /></div><strong>{card.title}</strong><span>{card.detail}</span></button>; })}</div>
