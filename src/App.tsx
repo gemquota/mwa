@@ -65,13 +65,21 @@ function App() {
   const current = sections.find((s) => s.id === active)!;
   const Icon = current.icon;
 
-  useEffect(() => {\n    if (!mobileOpen) return;\n    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileOpen(false); };\n    window.addEventListener("keydown", closeOnEscape);\n    return () => window.removeEventListener("keydown", closeOnEscape);\n  }, [mobileOpen]);\n\n  const navigate = (id: SectionId) => {
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileOpen(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen]);
+
+  const navigate = (id: SectionId) => {
     setActive(id);
     setMobileOpen(false);
   };
 
   return (
-    <div className="app-shell">\n      <a className="skip-link" href="#main-content">Skip to main content</a>
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       {mobileOpen && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
       <aside id="primary-navigation" aria-label="Primary navigation" className={`sidebar ${mobileOpen ? "mobile-open" : ""} ${collapsed ? "collapsed" : ""}`}>
         <div className="brand-row">
