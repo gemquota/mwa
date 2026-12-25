@@ -41,7 +41,7 @@ export function AgentWorkspace() {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    let terminalEventSeen = false;
+    let terminalEvent: "completed" | "failed" | null = null;
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -50,17 +50,23 @@ export function AgentWorkspace() {
       buffer = frames.pop() || "";
       for (const frame of frames) {
         const event = parseSseFrame(frame);
-        if (event) { if (event.type === "completed" || event.type === "failed") terminalEvent = event.type; applyEvent(event); }
+        if (event) {
+          if (event.type === "completed" || event.type === "failed") terminalEvent = event.type;
+          applyEvent(event);
+        }
       }
     }
     if (buffer.trim()) {
       const event = parseSseFrame(buffer);
-      if (event) { if (event.type === "completed" || event.type === "failed") terminalEventSeen = true; applyEvent(event); }
+      if (event) {
+        if (event.type === "completed" || event.type === "failed") terminalEvent = event.type;
+        applyEvent(event);
+      }
     }
     if (!controller.signal.aborted && controllerRef.current === controller) {
       setBusy(false);
-      setStatus(terminalEventSeen ? "completed" : "stream-ended");
-      if (!terminalEventSeen) setError("The event stream ended before a terminal result. The invocation may still be running; refresh its host status before retrying.");
+      setStatus(terminalEvent || "stream-ended");
+      if (!terminalEvent) setError("The event stream ended before a terminal result. The invocation may still be running; refresh its host status before retrying.");
       controllerRef.current = null;
     }
   }
