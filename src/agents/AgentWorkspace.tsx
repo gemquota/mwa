@@ -50,7 +50,7 @@ export function AgentWorkspace() {
       buffer = frames.pop() || "";
       for (const frame of frames) {
         const event = parseSseFrame(frame);
-        if (event) { if (event.type === "completed" || event.type === "failed") terminalEventSeen = true; applyEvent(event); }
+        if (event) { if (event.type === "completed" || event.type === "failed") terminalEvent = event.type; applyEvent(event); }
       }
     }
     if (buffer.trim()) {
