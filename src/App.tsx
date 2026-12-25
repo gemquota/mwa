@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AuthStatus } from "./auth/AuthStatus";
 import { UserManagement } from "./admin/UserManagement";
 import { WorkspaceManagement } from "./workspaces/WorkspaceManagement";
+import { SettingsManagement } from "./settings/SettingsManagement";
 import {
   Activity, Archive, Bot, Boxes, Brain, Cable, CheckSquare, ChevronDown,
   CircleHelp, Command, Compass, FileText, Folder, FolderTree, Goal, Home, Inbox,
@@ -115,7 +116,7 @@ function App() {
             <div><div className="eyebrow">MUSE WEB APP</div><h1>{current.label}</h1><p>{descriptions[active]}</p></div>
             <div className="heading-mark"><Icon size={23} /></div>
           </div>
-          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : <SectionPlaceholder title={current.label} />}
+          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : active === "settings" ? <SettingsManagement /> : <SectionPlaceholder title={current.label} />}
         </section>
         <footer className="statusbar"><span><i className="status-dot" />Local shell</span><span>Backend not connected</span><span>v0.1.0</span></footer>
       </main>
