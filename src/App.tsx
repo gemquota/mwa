@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AuthStatus } from "./auth/AuthStatus";
 import { UserManagement } from "./admin/UserManagement";
 import { WorkspaceManagement } from "./workspaces/WorkspaceManagement";
@@ -65,19 +65,19 @@ function App() {
   const current = sections.find((s) => s.id === active)!;
   const Icon = current.icon;
 
-  const navigate = (id: SectionId) => {
+  useEffect(() => {\n    if (!mobileOpen) return;\n    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileOpen(false); };\n    window.addEventListener("keydown", closeOnEscape);\n    return () => window.removeEventListener("keydown", closeOnEscape);\n  }, [mobileOpen]);\n\n  const navigate = (id: SectionId) => {
     setActive(id);
     setMobileOpen(false);
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell">\n      <a className="skip-link" href="#main-content">Skip to main content</a>
       {mobileOpen && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
-      <aside className={`sidebar ${mobileOpen ? "mobile-open" : ""} ${collapsed ? "collapsed" : ""}`}>
+      <aside id="primary-navigation" aria-label="Primary navigation" className={`sidebar ${mobileOpen ? "mobile-open" : ""} ${collapsed ? "collapsed" : ""}`}>
         <div className="brand-row">
           <div className="brand-mark">M</div>
           {!collapsed && <div className="brand-copy"><strong>MWA</strong><span>Muse Web App</span></div>}
-          <button className="icon-button collapse-button" aria-label="Collapse navigation" onClick={() => setCollapsed(v => !v)}><PanelLeftClose size={17} /></button>
+          <button className="icon-button collapse-button" aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!collapsed} onClick={() => setCollapsed(v => !v)}><PanelLeftClose size={17} /></button>
           <button className="icon-button mobile-close" aria-label="Close navigation" onClick={() => setMobileOpen(false)}><X size={18} /></button>
         </div>
         <button className="workspace-switch" onClick={() => navigate("spaces")}><div className="workspace-avatar">G</div><span>Manage workspaces</span><ChevronDown size={15} /></button>
@@ -87,7 +87,7 @@ function App() {
               {!collapsed && <div className="nav-label">{group}</div>}
               {sections.filter(s => s.group === group).map(item => {
                 const ItemIcon = item.icon;
-                return <button key={item.id} title={collapsed ? item.label : undefined} className={`nav-item ${active === item.id ? "active" : ""}`} onClick={() => navigate(item.id)}>
+                return <button key={item.id} title={collapsed ? item.label : undefined} aria-current={active === item.id ? "page" : undefined} className={`nav-item ${active === item.id ? "active" : ""}`} onClick={() => navigate(item.id)}>
                   <ItemIcon size={18} strokeWidth={1.8} />{!collapsed && <span>{item.label}</span>}
                 </button>;
               })}
@@ -100,9 +100,9 @@ function App() {
         </div>
       </aside>
 
-      <main className="main-area">
+      <main id="main-content" className="main-area">
         <header className="topbar">
-          <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
+          <button className="icon-button mobile-menu" aria-label="Open navigation" aria-controls="primary-navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
           <div className="breadcrumbs"><span>MWA</span><span className="crumb-sep">/</span><strong>{current.label}</strong></div>
           <div className="top-actions">
             <button className="search-trigger"><Search size={16} /><span>Search</span><kbd>⌘ K</kbd></button>
