@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Archive, Check, ChevronDown, ExternalLink, FolderPlus, Grid2X2, List,
   Pin, Plus, RefreshCw, Search, Server, ShieldAlert, X
@@ -32,12 +32,6 @@ export function WorkspaceManagement() {
 
   const activeWorkspace = workspaces.find(item => item.id === activeWorkspaceId) ?? null;
   const selectedSpace = spaces.find(item => item.id === selectedSpaceId) ?? null;
-
-  async function loadWorkspaces(signal?: AbortSignal) {
-    const result = await getWorkspaces(signal);
-    setWorkspaces(result.workspaces);
-    setActiveWorkspaceId(result.activeWorkspaceId ?? result.workspaces[0]?.id ?? null);
-  }
 
   async function loadSpaces(workspaceId: string, signal?: AbortSignal) {
     const result = await getWorkspaceSpaces(workspaceId, signal);
@@ -105,7 +99,7 @@ export function WorkspaceManagement() {
     } finally { setSaving(false); }
   }
 
-  async function submitCreate(event: React.FormEvent<HTMLFormElement>) {
+  async function submitCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!name.trim()) return;
     setSaving(true); setError(null); setNotice(null);
@@ -113,7 +107,11 @@ export function WorkspaceManagement() {
       if (showCreate === "workspace") {
         const result = await createWorkspace({ name: name.trim(), description: description.trim() || undefined });
         setWorkspaces(current => [...current, result.workspace]);
-        await switchWorkspace(result.workspace.id);
+        const active = await setActiveWorkspace(result.workspace.id);
+        setActiveWorkspaceId(active.activeWorkspaceId);
+        await loadSpaces(active.activeWorkspaceId);
+        setSelectedSpaceId(null);
+        setNotice("Workspace created and activated on the server.");
       } else if (activeWorkspaceId && showCreate === "space") {
         const result = await createSpace(activeWorkspaceId, { name: name.trim(), description: description.trim() || undefined, kind });
         setSpaces(current => [result.space, ...current]);
