@@ -60,6 +60,7 @@ export function SettingsManagement() {
   const [device, setDevice] = useState<DevicePreferences>(readDevicePreferences);
   const [account, setAccount] = useState<AccountPreferences>(accountDefaults);
   const [loading, setLoading] = useState(true);
+  const [accountLoaded, setAccountLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -67,7 +68,7 @@ export function SettingsManagement() {
   useEffect(() => {
     const controller = new AbortController();
     accountRequest<{ preferences: AccountPreferences }>("/api/v1/users/me/preferences", { signal: controller.signal })
-      .then(result => setAccount({ ...accountDefaults, ...result.preferences }))
+      .then(result => { setAccount({ ...accountDefaults, ...result.preferences }); setAccountLoaded(true); })
       .catch(reason => {
         if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Account preferences unavailable.");
       })
@@ -130,7 +131,7 @@ export function SettingsManagement() {
       </>}
       <div className="settings-panel-heading settings-agent-heading"><div className="settings-panel-icon"><Sparkles size={17} /></div><div><h2>Agent safeguards</h2><p>Account-level defaults. These do not override a target system's own authorization policy.</p></div></div>
       <label className="settings-toggle"><span><strong>Require approval before agent actions</strong><small>Default new agent workflows to approval-required. High-risk actions must still be authorized by the target system.</small></span><input type="checkbox" checked={account.agentApprovalRequired} onChange={event => setAccount(current => ({ ...current, agentApprovalRequired: event.target.checked }))} /></label>
-      <div className="settings-actions"><span>Changes are not applied until saved.</span><button className="primary-button" type="submit" disabled={loading || saving}><Save size={14} />{saving ? "Saving…" : "Save account settings"}</button></div>
+      <div className="settings-actions"><span>Changes are not applied until saved.</span><button className="primary-button" type="submit" disabled={loading || saving || !accountLoaded}><Save size={14} />{saving ? "Saving…" : "Save account settings"}</button></div>
     </form>
   </div>;
 }
