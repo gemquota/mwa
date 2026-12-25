@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { AuthStatus } from "./auth/AuthStatus";
+import { UserManagement } from "./admin/UserManagement";
 import {
   Activity, Archive, Bot, Boxes, Brain, Cable, CheckSquare, ChevronDown,
   CircleHelp, Command, Compass, FileText, Folder, FolderTree, Goal, Home, Inbox,
@@ -76,7 +78,7 @@ function App() {
           <button className="icon-button collapse-button" aria-label="Collapse navigation" onClick={() => setCollapsed(v => !v)}><PanelLeftClose size={17} /></button>
           <button className="icon-button mobile-close" aria-label="Close navigation" onClick={() => setMobileOpen(false)}><X size={18} /></button>
         </div>
-        <button className="workspace-switch"><div className="workspace-avatar">G</div><span>Personal workspace</span><ChevronDown size={15} /></button>
+        <button className="workspace-switch"><div className="workspace-avatar">G</div><span>Workspace not selected</span><ChevronDown size={15} /></button>
         <div className="nav-scroll">
           {["Workspace", "Manage", "Operate", "System"].map(group => (
             <div className="nav-group" key={group}>
@@ -92,7 +94,7 @@ function App() {
         </div>
         <div className="sidebar-bottom">
           <button className="nav-item"><CircleHelp size={18} />{!collapsed && <span>Help & documentation</span>}</button>
-          <div className="profile-row"><div className="profile-avatar">H</div>{!collapsed && <div className="profile-copy"><strong>Workspace owner</strong><span>Local preview · not signed in</span></div>}</div>
+          <div className="profile-row"><div className="profile-avatar">H</div>{!collapsed && <div className="profile-copy"><strong>Identity pending</strong><span>Session supplied by MWA API</span></div>}</div>
         </div>
       </aside>
 
@@ -104,6 +106,7 @@ function App() {
             <button className="search-trigger"><Search size={16} /><span>Search</span><kbd>⌘ K</kbd></button>
             <button className="icon-button" aria-label="Command menu"><Command size={18} /></button>
             <button className="icon-button" aria-label="Notifications"><Archive size={18} /></button>
+            <AuthStatus />
           </div>
         </header>
         <section className="page-content">
@@ -111,7 +114,7 @@ function App() {
             <div><div className="eyebrow">MUSE WEB APP</div><h1>{current.label}</h1><p>{descriptions[active]}</p></div>
             <div className="heading-mark"><Icon size={23} /></div>
           </div>
-          {active === "home" ? <Overview navigate={navigate} /> : <SectionPlaceholder title={current.label} />}
+          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : <SectionPlaceholder title={current.label} />}
         </section>
         <footer className="statusbar"><span><i className="status-dot" />Local shell</span><span>Backend not connected</span><span>v0.1.0</span></footer>
       </main>
