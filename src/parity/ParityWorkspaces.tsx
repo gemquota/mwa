@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./parity.css";
 import { Archive, Download, FilePlus2, KeyRound, Link2, RefreshCw, Search, ShieldCheck, Wrench } from "lucide-react";
 
 const API_BASE = (import.meta.env.VITE_MWA_API_BASE_URL ?? "").replace(/\/$/, "");
