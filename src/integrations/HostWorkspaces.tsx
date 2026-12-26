@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, Cable, CheckCircle2, CircleAlert, KeyRound, Link2, RefreshCw, Send, Server, ShieldCheck, Wifi } from "lucide-react";
+import { Activity, Cable, CheckCircle2, Link2, RefreshCw, Send, Server, ShieldCheck, Wifi } from "lucide-react";
 import "./hosts.css";
 
 const MWA_API=(import.meta.env.VITE_MWA_API_BASE_URL??"").replace(/\/$/,"");
