@@ -7,9 +7,10 @@ import { ChatWorkspace } from "./chat/ChatWorkspace";
 import { AgentWorkspace } from "./agents/AgentWorkspace";
 import { KnowledgeWorkspace, FilesWorkspace, ToolsWorkspace } from "./parity/ParityWorkspaces";
 import { HelpWorkspace, NotificationsWorkspace } from "./auxiliary/AuxiliaryWorkspaces";
+import { HostsWorkspace, WWWorkspace } from "./integrations/HostWorkspaces";
 import {
   Activity, Archive, Bot, Boxes, Brain, Cable, CheckSquare, ChevronDown,
-  Bell, CircleHelp, Command, Compass, FileText, Folder, FolderTree, Goal, Home, Inbox, Wrench,
+  Bell, CircleHelp, Command, Compass, FileText, Folder, FolderTree, Goal, Home, Inbox, Wrench, Server, Smartphone,
   LayoutGrid, Library, Menu, MessageCircle, Network, PanelLeftClose,
   Search, Settings, Shield, Sparkles, Users, Workflow, X
 } from "lucide-react";
@@ -38,6 +39,8 @@ const sections = [
   { id: "settings", label: "Settings", icon: Settings, group: "System" },
   { id: "notifications", label: "Notifications", icon: Bell, group: "System" },
   { id: "help", label: "Help & documentation", icon: CircleHelp, group: "System" },
+  { id: "hosts", label: "Connected hosts", icon: Server, group: "System" },
+  { id: "ww", label: "WW runtime", icon: Smartphone, group: "System" },
 ] as const;
 
 type SectionId = typeof sections[number]["id"];
@@ -66,6 +69,8 @@ const descriptions: Record<SectionId, string> = {
   settings: "Configure your MWA experience and connected services.",
   notifications: "Review server-delivered notifications and update read state.",
   help: "Guides, documentation and onboarding for MWA and connected runtimes.",
+  hosts: "Register and inspect independently authorized Muse, WW and Central hosts.",
+  ww: "Connect to the local WW runtime and use its model-only Gemini review endpoint.",
 };
 
 function App() {
@@ -134,7 +139,7 @@ function App() {
             <div><div className="eyebrow">MUSE WEB APP</div><h1>{current.label}</h1><p>{descriptions[active]}</p></div>
             <div className="heading-mark"><Icon size={23} /></div>
           </div>
-          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : active === "settings" ? <SettingsManagement /> : active === "chat" ? <ChatWorkspace mode="main" /> : active === "chats" ? <ChatWorkspace mode="all" /> : active === "side-chats" ? <ChatWorkspace mode="side" /> : active === "agents" ? <AgentWorkspace /> : active === "knowledge" ? <KnowledgeWorkspace /> : active === "files" ? <FilesWorkspace /> : active === "tools" ? <ToolsWorkspace /> : active === "notifications" ? <NotificationsWorkspace /> : active === "help" ? <HelpWorkspace /> : <SectionPlaceholder title={current.label} />}
+          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : active === "settings" ? <SettingsManagement /> : active === "chat" ? <ChatWorkspace mode="main" /> : active === "chats" ? <ChatWorkspace mode="all" /> : active === "side-chats" ? <ChatWorkspace mode="side" /> : active === "agents" ? <AgentWorkspace /> : active === "knowledge" ? <KnowledgeWorkspace /> : active === "files" ? <FilesWorkspace /> : active === "tools" ? <ToolsWorkspace /> : active === "notifications" ? <NotificationsWorkspace /> : active === "help" ? <HelpWorkspace /> : active === "hosts" ? <HostsWorkspace /> : active === "ww" ? <WWWorkspace /> : <SectionPlaceholder title={current.label} />}
         </section>
         <footer className="statusbar"><span><i className="status-dot" />Local shell</span><span>Backend not connected</span><span>v0.1.0</span></footer>
       </main>
