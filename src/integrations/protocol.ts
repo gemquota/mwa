@@ -53,9 +53,10 @@ export interface HostEvent {
 }
 const id=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const iso=(value:unknown)=>typeof value==="string"&&!Number.isNaN(Date.parse(value));
+const safeBaseUrl=(value:unknown)=>{if(typeof value!=="string")return false;try{const u=new URL(value);return u.protocol==="https:"||(u.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(u.hostname));}catch{return false;}};
 export function validateHostDescriptor(value:unknown):value is HostDescriptor {
  if(!value||typeof value!=="object")return false;const x=value as Record<string,unknown>;
- return x.protocol===MWA_INTEGRATION_PROTOCOL&&typeof x.hostId==="string"&&id.test(x.hostId)&&["muse-space","ww","central"].includes(String(x.kind))&&typeof x.displayName==="string"&&typeof x.baseUrl==="string"&&/^https:\/\//.test(x.baseUrl)&&typeof x.version==="string"&&iso(x.observedAt)&&Array.isArray(x.capabilities)&&x.capabilities.every(c=>{if(!c||typeof c!=="object")return false;const y=c as Record<string,unknown>;return typeof y.id==="string"&&id.test(y.id)&&typeof y.version==="string"&&typeof y.description==="string"&&["read","write","privileged"].includes(String(y.risk))&&Array.isArray(y.scopes)&&y.scopes.every(s=>typeof s==="string");});
+ return x.protocol===MWA_INTEGRATION_PROTOCOL&&typeof x.hostId==="string"&&id.test(x.hostId)&&["muse-space","ww","central"].includes(String(x.kind))&&typeof x.displayName==="string"&&safeBaseUrl(x.baseUrl)&&typeof x.version==="string"&&iso(x.observedAt)&&Array.isArray(x.capabilities)&&x.capabilities.every(c=>{if(!c||typeof c!=="object")return false;const y=c as Record<string,unknown>;return typeof y.id==="string"&&id.test(y.id)&&typeof y.version==="string"&&typeof y.description==="string"&&["read","write","privileged"].includes(String(y.risk))&&Array.isArray(y.scopes)&&y.scopes.every(s=>typeof s==="string");});
 }
 export function validateDelegationRequest(value:unknown):value is DelegationRequest {
  if(!value||typeof value!=="object")return false;const x=value as Record<string,unknown>;const actor=x.actor as Record<string,unknown>|undefined;const target=x.target as Record<string,unknown>|undefined;
