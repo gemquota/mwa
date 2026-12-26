@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { GitBranch, MessageCircle, Plus, RefreshCw, Search, Send, X } from "lucide-react";
+import { Archive, GitBranch, MessageCircle, Pin, Plus, RefreshCw, Search, Send, X } from "lucide-react";
 import "./chat.css";
 
 type ChatKind = "main" | "side" | "peer" | "channel";
-type ChatRecord = { id: string; title: string; kind: ChatKind; updatedAt: string; unreadCount?: number; host?: string };
+type ChatRecord = { id: string; title: string; kind: ChatKind; updatedAt: string; unreadCount?: number; host?: string; pinned?: boolean; archived?: boolean };
 type ChatMessage = { id: string; role: "user" | "assistant" | "agent" | "system"; content: string; createdAt: string; status?: "queued" | "sent" | "delivered" | "failed" };
 const API_BASE = (import.meta.env.VITE_MWA_API_BASE_URL ?? "").replace(/\/$/, "");
 
@@ -35,6 +35,7 @@ export function ChatWorkspace({ mode }: { mode: "main" | "all" | "side" }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
 
   const refreshChats = useCallback(async () => {
     if (!API_BASE) return;
@@ -51,9 +52,9 @@ export function ChatWorkspace({ mode }: { mode: "main" | "all" | "side" }) {
     const needle = search.trim().toLowerCase();
     return chats.filter(chat => {
       const inMode = mode === "all" || (mode === "main" ? chat.kind === "main" : chat.kind === "side" || chat.kind === "peer");
-      return inMode && (!needle || chat.title.toLowerCase().includes(needle));
-    }).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  }, [chats, mode, search]);
+      return inMode && (showArchived || !chat.archived) && (!needle || chat.title.toLowerCase().includes(needle));
+    }).sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.updatedAt.localeCompare(a.updatedAt));
+  }, [chats, mode, search, showArchived]);
 
   useEffect(() => {
     if (!selectedId || !API_BASE) { setMessages([]); return; }
@@ -109,6 +110,32 @@ export function ChatWorkspace({ mode }: { mode: "main" | "all" | "side" }) {
     } catch (e) { setError(e instanceof Error ? e.message : "Could not branch conversation."); }
   }
 
+  async function updateChat(chat: ChatRecord, patch: { pinned?: boolean; archived?: boolean }) {
+    if (!API_BASE) return;
+    setError(""); setNotice("");
+    try {
+      const result = await request<{ chat: ChatRecord }>("/api/v1/chats/" + encodeURIComponent(chat.id), { method: "PATCH", body: JSON.stringify(patch) });
+      if (!result.chat?.id) throw new Error("The server did not confirm the conversation update.");
+      setChats(current => current.map(item => item.id === chat.id ? result.chat : item)); setNotice("Conversation updated.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Conversation update failed."); }
+  }
+
+  async function deleteChat(chat: ChatRecord) {
+    if (!API_BASE || !window.confirm("Permanently delete this conversation and its messages?")) return;
+    setError(""); setNotice("");
+    try { await request<void>("/api/v1/chats/" + encodeURIComponent(chat.id), { method: "DELETE" }); setChats(current => current.filter(item => item.id !== chat.id)); if (selectedId === chat.id) { setSelectedId(null); setMessages([]); } setNotice("Conversation deleted."); }
+    catch (e) { setError(e instanceof Error ? e.message : "Conversation deletion failed."); }
+  }
+
+  async function branchMessage(message: ChatMessage) {
+    if (!selectedId || !API_BASE) return;
+    setError(""); setNotice("");
+    try {
+      const result = await request<{ chat: ChatRecord }>("/api/v1/chats/" + encodeURIComponent(selectedId) + "/messages/" + encodeURIComponent(message.id) + "/branches", { method: "POST", body: JSON.stringify({ title: "Branch from " + (selected?.title ?? "conversation") }) });
+      if (!result.chat?.id) throw new Error("The server did not confirm the message branch.");
+      setChats(current => [result.chat, ...current]); setSelectedId(result.chat.id); setNotice("Message-level branch created.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not branch from message."); }
+  }
   const heading = mode === "main" ? "Main conversation" : mode === "side" ? "Side conversations" : "All conversations";
   return <div className="chat-workspace">
     <aside className="chat-list-panel">
@@ -117,16 +144,18 @@ export function ChatWorkspace({ mode }: { mode: "main" | "all" | "side" }) {
       </div>
       <label className="chat-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search conversations" aria-label="Search conversations"/></label>
       {mode !== "side" && <button className="chat-new-button" onClick={() => void createChat(mode === "main" ? "main" : "side")} disabled={!API_BASE}><Plus size={16}/>{mode === "main" ? "Create main conversation" : "New conversation"}</button>}
+      <label className="chat-archived-toggle"><input type="checkbox" checked={showArchived} onChange={e => setShowArchived(e.target.checked)}/>Show archived</label>
       <div className="chat-list" aria-label="Conversation list">
         {!API_BASE ? <div className="chat-empty"><strong>Chat service not configured</strong><p>Set VITE_MWA_API_BASE_URL and deploy the authenticated MWA chat API to load real conversations.</p></div>
         : loadingChats ? <div className="chat-empty">Loading conversations…</div>
         : visibleChats.length === 0 ? <div className="chat-empty"><strong>No conversations found</strong><p>No demo conversations are being invented to fill this panel.</p></div>
         : visibleChats.map(chat => <button key={chat.id} className={"chat-list-item " + (selectedId === chat.id ? "selected" : "")} onClick={() => setSelectedId(chat.id)}>
           <span className="chat-list-icon"><MessageCircle size={17}/></span>
-          <span className="chat-list-copy"><strong>{chat.title}</strong><small>{chat.kind} · {formatTime(chat.updatedAt)}</small></span>
+          <span className="chat-list-copy"><strong>{chat.title}</strong><small>{chat.kind} · {chat.archived ? "archived · " : ""}{formatTime(chat.updatedAt)}</small></span>
           {!!chat.unreadCount && <span className="chat-unread">{chat.unreadCount}</span>}
         </button>)}
       </div>
+      {selected && <div className="chat-management"><button onClick={() => void updateChat(selected,{pinned:!selected.pinned})}><Pin size={14}/>{selected.pinned ? "Unpin" : "Pin"}</button><button onClick={() => void updateChat(selected,{archived:!selected.archived})}><Archive size={14}/>{selected.archived ? "Unarchive" : "Archive"}</button><button onClick={() => void deleteChat(selected)} className="is-danger">Delete</button></div>}
     </aside>
     <section className="chat-conversation" aria-label="Conversation">
       {selected ? <>
@@ -138,7 +167,7 @@ export function ChatWorkspace({ mode }: { mode: "main" | "all" | "side" }) {
           : messages.length === 0 ? <div className="chat-empty"><strong>No messages yet</strong><p>Send the first message when the authenticated chat service is ready.</p></div>
           : messages.map(message => <article key={message.id} className={"chat-message chat-message-" + message.role}>
             <div className="chat-message-meta"><strong>{message.role}</strong><time>{formatTime(message.createdAt)}</time>{message.status && <span>{message.status}</span>}</div>
-            <p>{message.content}</p>
+            <p>{message.content}</p><button className="chat-message-branch" onClick={() => void branchMessage(message)} aria-label={"Branch from message " + message.id}><GitBranch size={13}/>Branch here</button>
           </article>)}
         </div>
         <form className="chat-composer" onSubmit={sendMessage}>
