@@ -9,7 +9,7 @@ import { KnowledgeWorkspace, FilesWorkspace, ToolsWorkspace } from "./parity/Par
 import { HelpWorkspace, NotificationsWorkspace } from "./auxiliary/AuxiliaryWorkspaces";
 import { HostsWorkspace, WWWorkspace } from "./integrations/HostWorkspaces";
 import {
-  Activity, Archive, Bot, Boxes, Brain, Cable, CheckSquare, ChevronDown,
+  Activity, Bot, Boxes, Brain, Cable, CheckSquare, ChevronDown,
   Bell, CircleHelp, Command, Compass, FileText, Folder, FolderTree, Goal, Home, Inbox, Wrench, Server, Smartphone,
   LayoutGrid, Library, Menu, MessageCircle, Network, PanelLeftClose,
   Search, Settings, Shield, Sparkles, Users, Workflow, X
