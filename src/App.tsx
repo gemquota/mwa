@@ -8,7 +8,7 @@ import { AgentWorkspace } from "./agents/AgentWorkspace";
 import { KnowledgeWorkspace, FilesWorkspace, ToolsWorkspace } from "./parity/ParityWorkspaces";
 import {
   Activity, Archive, Bot, Boxes, Brain, Cable, CheckSquare, ChevronDown,
-  CircleHelp, Command, Compass, FileText, Folder, FolderTree, Goal, Home, Inbox,
+  CircleHelp, Command, Compass, FileText, Folder, FolderTree, Goal, Home, Inbox, Wrench,
   LayoutGrid, Library, Menu, MessageCircle, Network, PanelLeftClose,
   Search, Settings, Shield, Sparkles, Users, Workflow, X
 } from "lucide-react";
@@ -29,7 +29,7 @@ const sections = [
   { id: "files", label: "Files", icon: Folder, group: "Manage" },
   { id: "organise", label: "Organise", icon: FolderTree, group: "Manage" },
   { id: "work", label: "Work", icon: CheckSquare, group: "Operate" },
-  { id: "agents", label: "Agents", icon: Bot, group: "Operate" },
+  { id: "agents", label: "Agents", icon: Bot, group: "Operate" },\n  { id: "tools", label: "Tools & extensions", icon: Wrench, group: "Operate" },
   { id: "knowledge", label: "Knowledge", icon: Brain, group: "Operate" },
   { id: "activity", label: "Activity", icon: Activity, group: "Operate" },
   { id: "admin", label: "Administration", icon: Shield, group: "System" },
@@ -54,7 +54,7 @@ const descriptions: Record<SectionId, string> = {
   files: "Browse resources exposed by connected systems.",
   organise: "Organise content with folders, search and shared workspace structure.",
   work: "Tasks, delegation, execution evidence and verification.",
-  agents: "Register agents and inspect their declared capabilities and status.",
+  agents: "Register agents and inspect their declared capabilities and status.",\n  tools: "Discover tools and extensions, inspect scopes and submit authorized operations.",
   knowledge: "Search and manage knowledge across authorized sources.",
   activity: "A traceable timeline of system events and operations.",
   admin: "Manage users, roles, policies and system-level configuration.",
@@ -127,7 +127,7 @@ function App() {
             <div><div className="eyebrow">MUSE WEB APP</div><h1>{current.label}</h1><p>{descriptions[active]}</p></div>
             <div className="heading-mark"><Icon size={23} /></div>
           </div>
-          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : active === "settings" ? <SettingsManagement /> : active === "chat" ? <ChatWorkspace mode="main" /> : active === "chats" ? <ChatWorkspace mode="all" /> : active === "side-chats" ? <ChatWorkspace mode="side" /> : active === "agents" ? <AgentWorkspace /> : active === "knowledge" ? <KnowledgeWorkspace /> : active === "files" ? <FilesWorkspace /> : active === "connectors" ? <ToolsWorkspace /> : <SectionPlaceholder title={current.label} />}
+          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : active === "settings" ? <SettingsManagement /> : active === "chat" ? <ChatWorkspace mode="main" /> : active === "chats" ? <ChatWorkspace mode="all" /> : active === "side-chats" ? <ChatWorkspace mode="side" /> : active === "agents" ? <AgentWorkspace /> : active === "knowledge" ? <KnowledgeWorkspace /> : active === "files" ? <FilesWorkspace /> : active === "tools" ? <ToolsWorkspace /> : <SectionPlaceholder title={current.label} />}
         </section>
         <footer className="statusbar"><span><i className="status-dot" />Local shell</span><span>Backend not connected</span><span>v0.1.0</span></footer>
       </main>
