@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Bell, BookOpen, CheckCircle2, Circle, ExternalLink, HelpCircle, Inbox, Sparkles } from "lucide-react";
+import { Bell, BookOpen, CheckCircle2, Circle, ExternalLink, HelpCircle, Sparkles } from "lucide-react";
+import "./auxiliary.css";
 
 const API_BASE=(import.meta.env.VITE_MWA_API_BASE_URL??"").replace(/\/$/,"");
 async function request<T>(path:string,init?:RequestInit):Promise<T>{const r=await fetch(API_BASE+path,{...init,credentials:"include",headers:{"Accept":"application/json",...(init?.body?{"Content-Type":"application/json"}:{}),...init?.headers}});if(!r.ok)throw new Error((await r.text().catch(()=>""))||`Request failed (${r.status})`);return r.status===204?undefined as T:r.json() as Promise<T>;}
