@@ -9,13 +9,6 @@ export function validateCoordinationGraph(nodes:WorkNode[]):{valid:boolean;error
  for(const n of nodes)visit(n.id);
  return {valid:errors.length===0,errors:[...new Set(errors)]};
 }
-export function planParallelWaves(nodes:WorkNode[]):string[][] {
- const check=validateCoordinationGraph(nodes);if(!check.valid)throw new Error(check.errors.join(" "));
- const pending=new Set(nodes.map(n=>n.id));const done=new Set<string>();const waves:string[][]=[];
- while(pending.size){const ready=[...pending].filter(id=>(byNode.get(id)?.dependsOn??[]).every(dep=>done.has(dep)));if(!ready.length)throw new Error("No runnable work remains; unresolved dependency barrier.");waves.push(ready.sort());for(const id of ready){pending.delete(id);done.add(id);}}
- return waves;
-}
-const byNode = new Map<string,WorkNode>();
 export function buildParallelWaves(nodes:WorkNode[]):string[][] {
  const check=validateCoordinationGraph(nodes);if(!check.valid)throw new Error(check.errors.join(" "));
  const byId=new Map(nodes.map(n=>[n.id,n]));const pending=new Set(nodes.map(n=>n.id));const done=new Set<string>();const waves:string[][]=[];
