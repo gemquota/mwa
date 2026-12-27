@@ -5,6 +5,7 @@ import { WorkspaceManagement } from "./workspaces/WorkspaceManagement";
 import { SettingsManagement } from "./settings/SettingsManagement";
 import { ChatWorkspace } from "./chat/ChatWorkspace";
 import { AgentWorkspace } from "./agents/AgentWorkspace";
+import { OrchestrationWorkspace } from "./orchestration/OrchestrationWorkspace";
 import { KnowledgeWorkspace, FilesWorkspace, ToolsWorkspace } from "./parity/ParityWorkspaces";
 import { HelpWorkspace, NotificationsWorkspace } from "./auxiliary/AuxiliaryWorkspaces";
 import { HostsWorkspace, WWWorkspace } from "./integrations/HostWorkspaces";
@@ -32,6 +33,7 @@ const sections = [
   { id: "organise", label: "Organise", icon: FolderTree, group: "Manage" },
   { id: "work", label: "Work", icon: CheckSquare, group: "Operate" },
   { id: "agents", label: "Agents", icon: Bot, group: "Operate" },
+  { id: "orchestration", label: "Orchestration", icon: Workflow, group: "Operate" },
   { id: "tools", label: "Tools & extensions", icon: Wrench, group: "Operate" },
   { id: "knowledge", label: "Knowledge", icon: Brain, group: "Operate" },
   { id: "activity", label: "Activity", icon: Activity, group: "Operate" },
@@ -41,6 +43,7 @@ const sections = [
   { id: "help", label: "Help & documentation", icon: CircleHelp, group: "System" },
   { id: "hosts", label: "Connected hosts", icon: Server, group: "System" },
   { id: "ww", label: "WW runtime", icon: Smartphone, group: "System" },
+  { id: "central", label: "Central bridge", icon: Network, group: "System" },
 ] as const;
 
 type SectionId = typeof sections[number]["id"];
@@ -61,7 +64,8 @@ const descriptions: Record<SectionId, string> = {
   files: "Browse resources exposed by connected systems.",
   organise: "Organise content with folders, search and shared workspace structure.",
   work: "Tasks, delegation, execution evidence and verification.",
-  agents: "Register agents and inspect their declared capabilities and status.",
+  agents: "Invoke the Muse full agent and inspect host-reported execution.",
+  orchestration: "Manage agent registration, messaging, delegation and workflows.",
   tools: "Discover tools and extensions, inspect scopes and submit authorized operations.",
   knowledge: "Search and manage knowledge across authorized sources.",
   activity: "A traceable timeline of system events and operations.",
@@ -71,6 +75,7 @@ const descriptions: Record<SectionId, string> = {
   help: "Guides, documentation and onboarding for MWA and connected runtimes.",
   hosts: "Register and inspect independently authorized Muse, WW and Central hosts.",
   ww: "Connect to the local WW runtime and use its model-only Gemini review endpoint.",
+  central: "Coordinate with Central through an authenticated host adapter.",
 };
 
 function App() {
@@ -139,7 +144,7 @@ function App() {
             <div><div className="eyebrow">MUSE WEB APP</div><h1>{current.label}</h1><p>{descriptions[active]}</p></div>
             <div className="heading-mark"><Icon size={23} /></div>
           </div>
-          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : active === "settings" ? <SettingsManagement /> : active === "chat" ? <ChatWorkspace mode="main" /> : active === "chats" ? <ChatWorkspace mode="all" /> : active === "side-chats" ? <ChatWorkspace mode="side" /> : active === "agents" ? <AgentWorkspace /> : active === "knowledge" ? <KnowledgeWorkspace /> : active === "files" ? <FilesWorkspace /> : active === "tools" ? <ToolsWorkspace /> : active === "notifications" ? <NotificationsWorkspace /> : active === "help" ? <HelpWorkspace /> : active === "hosts" ? <HostsWorkspace /> : active === "ww" ? <WWWorkspace /> : <SectionPlaceholder title={current.label} />}
+          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : active === "settings" ? <SettingsManagement /> : active === "chat" ? <ChatWorkspace mode="main" /> : active === "chats" ? <ChatWorkspace mode="all" /> : active === "side-chats" ? <ChatWorkspace mode="side" /> : active === "agents" ? <AgentWorkspace /> : active === "orchestration" ? <OrchestrationWorkspace /> : active === "central" ? <OrchestrationWorkspace initialTab="central" /> : active === "knowledge" ? <KnowledgeWorkspace /> : active === "files" ? <FilesWorkspace /> : active === "tools" ? <ToolsWorkspace /> : active === "notifications" ? <NotificationsWorkspace /> : active === "help" ? <HelpWorkspace /> : active === "hosts" ? <HostsWorkspace /> : active === "ww" ? <WWWorkspace /> : <SectionPlaceholder title={current.label} />}
         </section>
         <footer className="statusbar"><span><i className="status-dot" />Local shell</span><span>Backend not connected</span><span>v0.1.0</span></footer>
       </main>
