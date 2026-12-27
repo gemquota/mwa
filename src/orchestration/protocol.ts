@@ -18,7 +18,7 @@ export function validateAgentRegistration(v: unknown): v is AgentRegistration {
    if (!c || typeof c !== "object") return false; const y = c as Record<string, unknown>;
    return typeof y.id === "string" && id.test(y.id) && typeof y.version === "string" &&
     ["read","write","privileged"].includes(String(y.risk)) && Array.isArray(y.scopes) && y.scopes.every(s => typeof s === "string");
-  }) && date(x.observedAt) && date(x.expiresAt) && Date.parse(x.expiresAt) > Date.parse(x.observedAt);
+  }) && typeof x.observedAt === "string" && typeof x.expiresAt === "string" && date(x.observedAt) && date(x.expiresAt) && Date.parse(x.expiresAt) > Date.parse(x.observedAt);
 }
 export function validateAgentMessage(v: unknown): v is AgentMessage {
  if (!v || typeof v !== "object") return false; const x = v as Record<string, unknown>;
