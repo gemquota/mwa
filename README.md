@@ -10,7 +10,9 @@ MWA is the primary web product. It is a browser-native web port of the Muse Spac
 
 ## Current implementation
 
-This repository starts with the MWA application shell. It does not yet claim feature parity, authentication, live Space data, or connected integrations.
+The browser shell includes Muse Space navigation, workspace/settings/chat/agent invocation surfaces, host registration, WW health/runtime and model-only Gemini review, plus Central/orchestration panels for agent registry, messaging, delegation and workflow records. These are UI clients and contracts. The MWA API/backend, native Muse bridge, Central receiver, WW full-tool/RAB bridge, durable orchestration services and live reciprocal authentication are not yet deployed or verified.
+
+See [Central and orchestration integration](docs/CENTRAL-AND-ORCHESTRATION.md) for endpoint contracts, security boundaries and acceptance gaps.
 
 ## Development
 
