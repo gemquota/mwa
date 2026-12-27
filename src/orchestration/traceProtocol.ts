@@ -18,8 +18,9 @@ export function applyExecutionEvents(current:ExecutionTraceEvent[],incoming:unkn
  const all=[...current,...accepted].sort((a,b)=>a.sequence-b.sequence||a.occurredAt.localeCompare(b.occurredAt));
  const seqs=new Set(all.map(e=>e.sequence));const max=all.reduce((m,e)=>Math.max(m,e.sequence),cursor);const gaps:number[]=[];
  for(let n=cursor+1;n<=max;n++)if(!seqs.has(n))gaps.push(n);
- return {events:all,duplicates,gaps,cursor:max};
+ let contiguous=cursor;while(seqs.has(contiguous+1))contiguous++;
+ return {events:all,duplicates,gaps,cursor:contiguous};
 }
 export function canVerifyExecution(event:ExecutionTraceEvent):boolean {
- return event.phase==="succeeded"&&event.evidenceRefs.length>0&&typeof event.verificationRef==="string"&&event.verificationRef.trim().length>0;
+ return event.phase==="verified"&&event.evidenceRefs.length>0&&typeof event.verificationRef==="string"&&event.verificationRef.trim().length>0;
 }
