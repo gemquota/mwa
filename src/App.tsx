@@ -9,6 +9,7 @@ import { OrchestrationWorkspace } from "./orchestration/OrchestrationWorkspace";
 import { KnowledgeWorkspace, FilesWorkspace, ToolsWorkspace } from "./parity/ParityWorkspaces";
 import { HelpWorkspace, NotificationsWorkspace } from "./auxiliary/AuxiliaryWorkspaces";
 import { HostsWorkspace, WWWorkspace } from "./integrations/HostWorkspaces";
+import { MCPWorkspace, AutomationWorkspace, ProjectsWorkspace } from "./operations/AdvancedWorkspaces";
 import {
   Activity, Bot, Boxes, Brain, Cable, CheckSquare, ChevronDown,
   Bell, CircleHelp, Command, Compass, FileText, Folder, FolderTree, Goal, Home, Inbox, Wrench, Server, Smartphone,
@@ -26,6 +27,7 @@ const sections = [
   { id: "spaces", label: "Spaces", icon: Boxes, group: "Manage" },
   { id: "feed", label: "Feed", icon: Compass, group: "Manage" },
   { id: "ideas", label: "Ideas", icon: Sparkles, group: "Manage" },
+  { id: "projects", label: "Projects", icon: FolderTree, group: "Manage" },
   { id: "goals", label: "Goals", icon: Goal, group: "Manage" },
   { id: "connectors", label: "Connectors", icon: Workflow, group: "Manage" },
   { id: "library", label: "Library", icon: Library, group: "Manage" },
@@ -58,12 +60,13 @@ const descriptions: Record<SectionId, string> = {
   spaces: "Launch and manage your working Spaces.",
   feed: "Research, updates and saved topics.",
   ideas: "Capture, develop and promote ideas.",
+  projects: "Plan projects, milestones, deliverables and evidence-derived progress.",
   goals: "Track goals, milestones and progress.",
-  connectors: "Manage integrations, permissions and connector operations.",
+  connectors: "Manage MCP servers, authentication references and capability catalogues.",
   library: "A searchable collection of saved knowledge and resources.",
   files: "Browse resources exposed by connected systems.",
   organise: "Organise content with folders, search and shared workspace structure.",
-  work: "Tasks, delegation, execution evidence and verification.",
+  work: "Automations, event triggers, schedules, retries and run history.",
   agents: "Invoke the Muse full agent and inspect host-reported execution.",
   orchestration: "Manage agent registration, messaging, delegation and workflows.",
   tools: "Discover tools and extensions, inspect scopes and submit authorized operations.",
@@ -144,7 +147,7 @@ function App() {
             <div><div className="eyebrow">MUSE WEB APP</div><h1>{current.label}</h1><p>{descriptions[active]}</p></div>
             <div className="heading-mark"><Icon size={23} /></div>
           </div>
-          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : active === "settings" ? <SettingsManagement /> : active === "chat" ? <ChatWorkspace mode="main" /> : active === "chats" ? <ChatWorkspace mode="all" /> : active === "side-chats" ? <ChatWorkspace mode="side" /> : active === "agents" ? <AgentWorkspace /> : active === "orchestration" ? <OrchestrationWorkspace /> : active === "central" ? <OrchestrationWorkspace initialTab="central" /> : active === "knowledge" ? <KnowledgeWorkspace /> : active === "files" ? <FilesWorkspace /> : active === "tools" ? <ToolsWorkspace /> : active === "notifications" ? <NotificationsWorkspace /> : active === "help" ? <HelpWorkspace /> : active === "hosts" ? <HostsWorkspace /> : active === "ww" ? <WWWorkspace /> : <SectionPlaceholder title={current.label} />}
+          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : active === "projects" ? <ProjectsWorkspace /> : active === "connectors" ? <MCPWorkspace /> : active === "work" ? <AutomationWorkspace /> : active === "settings" ? <SettingsManagement /> : active === "chat" ? <ChatWorkspace mode="main" /> : active === "chats" ? <ChatWorkspace mode="all" /> : active === "side-chats" ? <ChatWorkspace mode="side" /> : active === "agents" ? <AgentWorkspace /> : active === "orchestration" ? <OrchestrationWorkspace /> : active === "central" ? <OrchestrationWorkspace initialTab="central" /> : active === "knowledge" ? <KnowledgeWorkspace /> : active === "files" ? <FilesWorkspace /> : active === "tools" ? <ToolsWorkspace /> : active === "notifications" ? <NotificationsWorkspace /> : active === "help" ? <HelpWorkspace /> : active === "hosts" ? <HostsWorkspace /> : active === "ww" ? <WWWorkspace /> : <SectionPlaceholder title={current.label} />}
         </section>
         <footer className="statusbar"><span><i className="status-dot" />Local shell</span><span>Backend not connected</span><span>v0.1.0</span></footer>
       </main>
