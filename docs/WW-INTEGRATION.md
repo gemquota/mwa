@@ -23,3 +23,14 @@ No full MWA-to-WW operation/delegation adapter, remote approval relay, RAB bridg
 ## Decision
 
 **BLOCKED.** Authenticated health/runtime and model-only Gemini review client are implemented; full-capability WW integration and device acceptance remain outstanding.
+
+
+## Extended WW capability discovery and execution
+
+The audited WW 0.3.0 runtime exposes `GET /api/v1/runtime`, authenticated with `X-API-Key`. It now advertises `remote_tool_execution_enabled`, the explicit `remote_tools` list (`read_file`, `list_dir`), and a `privileged_operations` boundary describing device-local approval and lack of HTTP approval endpoint.
+
+MWA exposes only those two remote read-only tools through `POST /tools/execute`, and WW must be configured with `WW_REMOTE_TOOLS_ENABLED=1`. Do not expose write, patch, Git mutation, shell, URL fetch, RAB device action or RAB UI action through this browser endpoint. The shared chat stream has tool lifecycle events, but privileged calls can block on WW's local terminal approval controller; MWA must not treat SSE as an approval bypass.
+
+The MWA WW panel now records browser-side observations for health/runtime discovery, read-only tool dispatch/results, Gemini Web review and optional WW-local usage metering. Captured output is evidence of a response, not independent verification or a signed host audit event. Gemini requests use WW's authenticated web session and do not require a paid Gemini API key. No cookies are sent to MWA.
+
+RAB remains reachable only through WW's device-side integration. The RAB task publisher mirrors status best-effort to the local console; it is not an MWA event subscription, and a MacroDroid acknowledgement is not outcome verification.
