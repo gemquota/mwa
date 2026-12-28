@@ -31,6 +31,8 @@ export interface DataEnvelope<T = Record<string, unknown>> {
   provenance: DataProvenance;
   syncState: SyncState;
   archivedAt: string | null;
+  deletedAt: string | null;
+  origin: string;
   data: T;
 }
 
