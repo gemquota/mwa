@@ -1,4 +1,4 @@
-import type { DataEnvelope } from "../data/types";
+import type { DataEnvelope } from "../data/types";\nimport { canonicalRecordKey } from "../data/migrations";
 export type SpaceContentKind="idea"|"goal"|"connector"|"library-item"|"feed-topic"|"feed-item";
 export type SpaceContentData={title:string;description:string;tags:string[];folderId:string|null;pinned:boolean;archivedAt:string|null;url?:string;status?:string;dueDate?:string;direction?:"inbound"|"outbound"|"bidirectional";sourceId?:string};
 export type SpaceFolderData={name:string;parentId:string|null;sort:number};
@@ -26,5 +26,5 @@ export function visibleContent(records:SpaceContentRecord[],options:{kind?:Space
 }
 export function makeLocalRecord(kind:SpaceContentKind,workspaceId:string,input:{title:string;description?:string;tags?:string[];url?:string;dueDate?:string;status?:string;direction?:SpaceContentData["direction"]},now=new Date().toISOString(),id=crypto.randomUUID()):SpaceContentRecord{
  const title=normalizeTitle(input.title);const data:SpaceContentData={title,description:(input.description??"").trim(),tags:[...new Set((input.tags??[]).map(t=>t.trim().toLowerCase()).filter(Boolean))].slice(0,20),folderId:null,pinned:false,archivedAt:null,...(input.url?{url:input.url}:{}),...(input.dueDate?{dueDate:input.dueDate}:{}),...(input.status?{status:input.status}:{}),...(input.direction?{direction:input.direction}:{})};
- return {id,recordKey:"",kind,workspaceId,ownership:"mwa",hostId:null,schemaVersion:2,revision:null,createdAt:now,updatedAt:now,updatedBy:null,provenance:{sourceSystem:"user",sourceId:id,sourceRevision:null,observedAt:now},syncState:"local-only",archivedAt:null,deletedAt:null,origin:"mwa-space-parity",data};
+ const record:SpaceContentRecord={id,recordKey:"",kind,workspaceId,ownership:"mwa",hostId:null,schemaVersion:2,revision:null,createdAt:now,updatedAt:now,updatedBy:null,provenance:{sourceSystem:"user",sourceId:id,sourceRevision:null,observedAt:now},syncState:"local-only",archivedAt:null,deletedAt:null,origin:"mwa-space-parity",data};record.recordKey=canonicalRecordKey(record);return record;
 }
