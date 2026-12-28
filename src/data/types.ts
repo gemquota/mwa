@@ -4,10 +4,10 @@
  */
 export type DataEntityKind =
   | "workspace" | "space" | "chat" | "idea" | "goal"
-  | "connector" | "library-item" | "feed-topic" | "folder";
+  | "connector" | "library-item" | "feed-topic" | "feed-item" | "channel" | "work-item" | "project" | "milestone" | "folder";
 
 export type DataOwnership = "mwa" | "muse-host" | "ww-host" | "central-host";
-export type SyncState = "synced" | "pending" | "conflict" | "local-only";
+export type SyncState = "synced" | "pending" | "conflict" | "local-only" | "sending" | "failed" | "unknown";
 
 export interface DataProvenance {
   sourceSystem: "mwa" | "muse" | "ww" | "central" | "user";
@@ -22,7 +22,7 @@ export interface DataEnvelope<T = Record<string, unknown>> {
   workspaceId: string;
   ownership: DataOwnership;
   hostId: string | null;
-  schemaVersion: number;
+  schemaVersion: number;\n  recordKey: string;
   revision: string | null;
   createdAt: string;
   updatedAt: string;
@@ -43,7 +43,7 @@ export interface MutationEnvelope<T = Record<string, unknown>> {
   idempotencyKey: string;
   createdAt: string;
   payload: T;
-  status: "queued" | "sending" | "conflict" | "rejected";
+  status: "queued" | "sending" | "conflict" | "rejected" | "sent" | "failed" | "unknown";\n  attemptCount?: number;\n  nextAttemptAt?: string | null;\n  lastErrorCode?: string | null;\n  payloadHash?: string | null;
 }
 
 export interface DataSnapshot {
@@ -52,3 +52,4 @@ export interface DataSnapshot {
   receivedAt: string;
   cursor: string | null;
 }
+
