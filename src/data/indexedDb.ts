@@ -2,7 +2,7 @@ import type { DataEnvelope, DataSnapshot, MutationEnvelope } from "./types";
 import { mergeSnapshotRecord, migrateMutationV1ToV2, validateEnvelope } from "./migrations";
 
 const DATABASE_NAME = "mwa-shared-data";
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 const LEGACY_RECORDS = "records";
 const RECORDS = "records_v2";
 const LEGACY_OUTBOX = "outbox";
@@ -38,10 +38,18 @@ function openDatabase(): Promise<IDBDatabase> {
         store.createIndex("by-workspace", "workspaceId", { unique: false });
         store.createIndex("by-status", ["workspaceId", "status"], { unique: false });
         store.createIndex("by-entity", ["workspaceId", "entityKind", "entityId"], { unique: false });
-        store.createIndex("by-idempotency", ["workspaceId", "idempotencyKey"], { unique: false });
+        store.createIndex("by-idempotency", ["workspaceId", "ownership", "hostId", "idempotencyKey"], { unique: false });
       }
       if (!db.objectStoreNames.contains(METADATA)) db.createObjectStore(METADATA, { keyPath: "key" });
-      if ((event as IDBVersionChangeEvent).oldVersion < 2) {
+      const oldVersion=(event as IDBVersionChangeEvent).oldVersion;
+      if(oldVersion>=2&&oldVersion<3){
+        const outbox=tx.objectStore(OUTBOX);
+        if(outbox.indexNames.contains("by-idempotency"))outbox.deleteIndex("by-idempotency");
+        outbox.createIndex("by-idempotency",["workspaceId","ownership","hostId","idempotencyKey"],{unique:false});
+        const cursorRequest=outbox.openCursor();
+        cursorRequest.onsuccess=()=>{const cursor=cursorRequest.result;if(!cursor)return;const value=cursor.value as Record<string,unknown>;cursor.update({...value,ownership:value.ownership??"mwa",hostId:value.hostId??"local"});cursor.continue();};
+      }
+      if (oldVersion < 2) {
         const recordCursor = tx.objectStore(LEGACY_RECORDS).openCursor();
         recordCursor.onsuccess = () => {
           const cursor = recordCursor.result;
@@ -132,7 +140,9 @@ export async function queueMutation(mutation: MutationEnvelope): Promise<void> {
   try {
     const tx = db.transaction(OUTBOX, "readwrite");
     const store = tx.objectStore(OUTBOX);
-    const lookup = store.index("by-idempotency").get([mutation.workspaceId, mutation.idempotencyKey]);
+    const ownership = mutation.ownership ?? "mwa";
+    const hostId = mutation.hostId ?? "local";
+    const lookup = store.index("by-idempotency").get([mutation.workspaceId, ownership, hostId, mutation.idempotencyKey]);
     lookup.onsuccess = () => {
       const existing = lookup.result as MutationEnvelope | undefined;
       if (existing) {
@@ -140,7 +150,7 @@ export async function queueMutation(mutation: MutationEnvelope): Promise<void> {
             (existing.payloadHash ?? null) !== (mutation.payloadHash ?? null)) tx.abort();
         return;
       }
-      store.add({ ...mutation, ownership: mutation.ownership ?? "mwa", hostId: mutation.hostId ?? null,
+      store.add({ ...mutation, ownership, hostId,
         status: "queued", attemptCount: mutation.attemptCount ?? 0, nextAttemptAt: mutation.nextAttemptAt ?? null });
     };
     await transactionDone(tx);
