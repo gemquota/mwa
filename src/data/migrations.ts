@@ -1,0 +1,30 @@
+import type { DataEnvelope, DataProvenance } from "./types";
+
+export const CURRENT_DATA_SCHEMA_VERSION = 2;
+export type LegacyEnvelope = Omit<DataEnvelope,"schemaVersion"|"recordKey"|"deletedAt"|"origin"> & Partial<Pick<DataEnvelope,"schemaVersion"|"recordKey"|"deletedAt"|"origin">>;
+export function canonicalRecordKey(record:Pick<DataEnvelope,"kind"|"ownership"|"hostId"|"id">):string {
+  return [record.ownership,record.hostId??"local",record.kind,record.id].map(encodeURIComponent).join("|");
+}
+export function migrateRecordV1ToV2(input:LegacyEnvelope):DataEnvelope {
+  const provenance:DataProvenance=input.provenance??{sourceSystem:"user",sourceId:input.id,sourceRevision:null,observedAt:input.updatedAt};
+  const ownership=input.ownership??"mwa";
+  const migrated:DataEnvelope={...input,ownership,hostId:input.hostId??null,provenance,schemaVersion:CURRENT_DATA_SCHEMA_VERSION,recordKey:"",deletedAt:input.deletedAt??null,origin:input.origin??"legacy-migration"};
+  migrated.recordKey=canonicalRecordKey(migrated);
+  return migrated;
+}
+export function validateEnvelope(record:DataEnvelope):string[] {
+  const errors:string[]=[];
+  for(const key of ["id","workspaceId","kind"] as const)if(!record[key]?.trim())errors.push(key+" is required.");
+  if(!Number.isInteger(record.schemaVersion)||record.schemaVersion!==CURRENT_DATA_SCHEMA_VERSION)errors.push("Unsupported data schema version.");
+  if(!record.recordKey||record.recordKey!==canonicalRecordKey(record))errors.push("Record key does not match its ownership identity.");
+  if(!Number.isFinite(Date.parse(record.createdAt))||!Number.isFinite(Date.parse(record.updatedAt)))errors.push("Created and updated timestamps must be valid.");
+  if(!record.provenance?.sourceSystem||!record.provenance.sourceId||!Number.isFinite(Date.parse(record.provenance.observedAt)))errors.push("Provenance identity and observed timestamp are required.");
+  if(record.ownership!=="mwa"&&!record.hostId)errors.push("Host-owned records require a host ID.");
+  return errors;
+}
+export function classifyRevision(current:string|null,incoming:string|null):"same"|"advance"|"conflict"|"unknown" {
+  if(current===incoming)return "same";
+  if(current===null&&incoming!==null)return "advance";
+  if(current!==null&&incoming===null)return "unknown";
+  return "conflict";
+}
