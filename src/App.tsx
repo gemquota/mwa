@@ -6,7 +6,7 @@ import { SettingsManagement } from "./settings/SettingsManagement";
 import { ChatWorkspace } from "./chat/ChatWorkspace";
 import { AgentWorkspace } from "./agents/AgentWorkspace";
 import { OrchestrationWorkspace } from "./orchestration/OrchestrationWorkspace";
-import { KnowledgeWorkspace, FilesWorkspace, ToolsWorkspace } from "./parity/ParityWorkspaces";
+import { KnowledgeWorkspace, FilesWorkspace, ToolsWorkspace } from "./parity/ParityWorkspaces";\nimport { SpaceContentWorkspace } from "./parity/SpaceContentWorkspace";
 import { HelpWorkspace, NotificationsWorkspace } from "./auxiliary/AuxiliaryWorkspaces";
 import { HostsWorkspace, WWWorkspace } from "./integrations/HostWorkspaces";
 import { MCPWorkspace, AutomationWorkspace, ProjectsWorkspace } from "./operations/AdvancedWorkspaces";
@@ -147,7 +147,7 @@ function App() {
             <div><div className="eyebrow">MUSE WEB APP</div><h1>{current.label}</h1><p>{descriptions[active]}</p></div>
             <div className="heading-mark"><Icon size={23} /></div>
           </div>
-          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" || active === "organise" ? <WorkspaceManagement /> : active === "projects" ? <ProjectsWorkspace /> : active === "connectors" ? <MCPWorkspace /> : active === "work" ? <AutomationWorkspace /> : active === "settings" ? <SettingsManagement /> : active === "chat" ? <ChatWorkspace mode="main" /> : active === "chats" ? <ChatWorkspace mode="all" /> : active === "side-chats" ? <ChatWorkspace mode="side" /> : active === "agents" ? <AgentWorkspace /> : active === "orchestration" ? <OrchestrationWorkspace /> : active === "central" ? <OrchestrationWorkspace initialTab="central" /> : active === "knowledge" ? <KnowledgeWorkspace /> : active === "files" ? <FilesWorkspace /> : active === "tools" ? <ToolsWorkspace /> : active === "notifications" ? <NotificationsWorkspace /> : active === "help" ? <HelpWorkspace /> : active === "hosts" ? <HostsWorkspace /> : active === "ww" ? <WWWorkspace /> : <SectionPlaceholder title={current.label} />}
+          {active === "home" ? <Overview navigate={navigate} /> : active === "admin" ? <UserManagement /> : active === "spaces" ? <WorkspaceManagement /> : active === "organise" || active === "ideas" || active === "goals" || active === "library" || active === "feed" ? <SpaceContentWorkspace section={active} /> : active === "projects" ? <ProjectsWorkspace /> : active === "connectors" ? <MCPWorkspace /> : active === "work" ? <AutomationWorkspace /> : active === "settings" ? <SettingsManagement /> : active === "chat" ? <ChatWorkspace mode="main" /> : active === "chats" ? <ChatWorkspace mode="all" /> : active === "side-chats" ? <ChatWorkspace mode="side" /> : active === "agents" ? <AgentWorkspace /> : active === "orchestration" ? <OrchestrationWorkspace /> : active === "central" ? <OrchestrationWorkspace initialTab="central" /> : active === "knowledge" ? <KnowledgeWorkspace /> : active === "files" ? <FilesWorkspace /> : active === "tools" ? <ToolsWorkspace /> : active === "notifications" ? <NotificationsWorkspace /> : active === "help" ? <HelpWorkspace /> : active === "hosts" ? <HostsWorkspace /> : active === "ww" ? <WWWorkspace /> : <SectionPlaceholder title={current.label} />}
         </section>
         <footer className="statusbar"><span><i className="status-dot" />Local shell</span><span>Backend not connected</span><span>v0.1.0</span></footer>
       </main>
