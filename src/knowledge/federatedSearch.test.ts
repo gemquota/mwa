@@ -7,5 +7,6 @@ describe("federated knowledge",()=>{
  it("filters by workspace, actor and enabled source",()=>expect(federateKnowledge({query:"Gemini",workspaceId:"w",actorId:"u",limit:10},[source],[hit("1"),{...hit("2"),workspaceId:"other"}],Date.parse("2026-12-28T00:00:10Z")).map(x=>x.id)).toEqual(["1"]));
  it("marks stale results instead of silently hiding them",()=>expect(federateKnowledge({query:"Gemini",workspaceId:"w",actorId:"u",limit:10},[source],[hit("1")],Date.parse("2026-12-28T01:00:00Z"))[0]?.stale).toBe(true));
  it("requires source and record identity to match citation",()=>expect(citationIsGrounded({...hit("1"),citation:{...hit("1").citation,recordId:"forged"}})).toBe(false));
+ it("excludes results with forged citation identity",()=>expect(federateKnowledge({query:"Gemini",workspaceId:"w",actorId:"u",limit:10},[source],[{...hit("1"),citation:{...hit("1").citation,recordId:"other"}}])).toEqual([]));
  it("returns no results for empty queries",()=>expect(federateKnowledge({query:" ",workspaceId:"w",actorId:"u",limit:10},[source],[hit("1")])).toEqual([]));
 });
