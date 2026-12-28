@@ -43,6 +43,9 @@ function openDatabase(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(METADATA)) db.createObjectStore(METADATA, { keyPath: "key" });
       const oldVersion=(event as IDBVersionChangeEvent).oldVersion;
       if(oldVersion>=2&&oldVersion<3){
+        const recordStore=tx.objectStore(RECORDS);
+        const recordRequest=recordStore.openCursor();
+        recordRequest.onsuccess=()=>{const cursor=recordRequest.result;if(!cursor)return;cursor.update({...cursor.value,schemaVersion:3});cursor.continue();};
         const outbox=tx.objectStore(OUTBOX);
         if(outbox.indexNames.contains("by-idempotency"))outbox.deleteIndex("by-idempotency");
         outbox.createIndex("by-idempotency",["workspaceId","ownership","hostId","idempotencyKey"],{unique:false});
@@ -61,7 +64,7 @@ function openDatabase(): Promise<IDBDatabase> {
           const id = String(old.id ?? "");
           const recordKey = [ownership,hostId??"local",kind,id].map(encodeURIComponent).join("|");
           const updatedAt = String(old.updatedAt ?? new Date(0).toISOString());
-          const record = { ...old, ownership, hostId, recordKey, schemaVersion: 2,
+          const record = { ...old, ownership, hostId, recordKey, schemaVersion: 3,
             deletedAt: (old.deletedAt as string|null) ?? null,
             origin: (old.origin as string) ?? "legacy-migration",
             provenance: old.provenance ?? { sourceSystem:"user",sourceId:id,sourceRevision:null,observedAt:updatedAt } };
