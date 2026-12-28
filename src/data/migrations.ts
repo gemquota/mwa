@@ -1,4 +1,4 @@
-import type { DataEnvelope, DataProvenance } from "./types";
+import type { DataEnvelope, DataProvenance, MutationEnvelope } from "./types";
 
 export const CURRENT_DATA_SCHEMA_VERSION = 2;
 export type LegacyEnvelope = Omit<DataEnvelope,"schemaVersion"|"recordKey"|"deletedAt"|"origin"> & {recordKey?:string} & Partial<Pick<DataEnvelope,"schemaVersion"|"recordKey"|"deletedAt"|"origin">>;
@@ -40,4 +40,12 @@ export function mergeSnapshotRecord(current:DataEnvelope|undefined,incoming:Data
  const revision=classifyRevision(current.revision,incoming.revision);
  if(revision==="conflict"||revision==="unknown")return {...current,syncState:"conflict"};
  return incoming;
+}
+
+export type LegacyMutation = MutationEnvelope & Partial<Pick<MutationEnvelope,"attemptCount"|"nextAttemptAt"|"lastErrorCode"|"payloadHash"|"ownership"|"hostId"|"actorId"|"lastAttemptAt"|"sentAt"|"resolvedAt">>;
+export function migrateMutationV1ToV2(input:LegacyMutation):MutationEnvelope {
+ return {...input,ownership:input.ownership??"mwa",hostId:input.hostId??null,attemptCount:Math.max(0,Number(input.attemptCount??0)),nextAttemptAt:input.nextAttemptAt??null,lastErrorCode:input.lastErrorCode??null,payloadHash:input.payloadHash??null};
+}
+export function mutationDeliveryKey(m:Pick<MutationEnvelope,"workspaceId"|"idempotencyKey"|"entityKind"|"entityId">&Partial<Pick<MutationEnvelope,"ownership"|"hostId">>):string {
+ return [m.workspaceId,m.ownership??"mwa",m.hostId??"local",m.entityKind,m.entityId,m.idempotencyKey].map(encodeURIComponent).join("|");
 }
