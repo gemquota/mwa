@@ -6,6 +6,8 @@ The stable client-cache identity is `workspaceId + ownership + hostId + kind + e
 
 ## Record envelope
 
+The record-level `schemaVersion` is 3; the IndexedDB database version is also 3.
+
 The v3 envelope includes schema version, record key, opaque source revision, timestamps, actor, source provenance, sync state, archive timestamp, deletion tombstone and origin. Provenance can include source URI and source actor. Archive is reversible organization state; deletion is a separate tombstone. Origin is descriptive provenance, never authorization.
 
 ## Mutation envelope and outbox
