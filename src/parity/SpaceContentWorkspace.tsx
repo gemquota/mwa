@@ -1,12 +1,12 @@
-import { useEffect,useMemo,useState } from "react";
-import { Archive,BookOpen,Check,Folder,FolderPlus,Lightbulb,Pin,Plus,Search,Target,Trash2 } from "lucide-react";
+import { useEffect,useMemo,useState,type FormEvent } from "react";
+import { Archive,BookOpen,Check,FolderPlus,Pin,Plus,Search,Trash2 } from "lucide-react";
 import { canonicalRecordKey,migrateRecordV1ToV2 } from "../data/migrations";
 import { readCachedRecords,removeLocalRecord,saveLocalRecord } from "../data/indexedDb";
 import type { DataEnvelope } from "../data/types";
 import { makeLocalRecord,validateSpaceContent,visibleContent,type SpaceContentKind,type SpaceContentRecord,type SpaceFolderRecord } from "./spaceContent";
 import "./space-content.css";
 
-const WORKSPACE="mwa-local-space";
+const PROFILE_KEY="mwa.local-profile.v1";\nfunction localProfileId(){try{let id=localStorage.getItem(PROFILE_KEY);if(!id){id=crypto.randomUUID();localStorage.setItem(PROFILE_KEY,id);}return id;}catch{return "ephemeral-"+crypto.randomUUID();}}\nconst WORKSPACE="mwa-local-space:"+localProfileId();
 type Props={section:"ideas"|"goals"|"library"|"feed"|"organise"};
 const configs:Record<Props["section"],{title:string;kinds:SpaceContentKind[];description:string}>={
  ideas:{title:"Ideas",kinds:["idea"],description:"Capture and develop ideas using the Muse Space content model."},
@@ -28,8 +28,8 @@ export function SpaceContentWorkspace({section}:Props){
  const visible=useMemo(()=>visibleContent(records,{kind:config.kinds.length===1?config.kinds[0]:undefined,query,showArchived,folderId}),[records,config,query,showArchived,folderId]);
  const folderNames=new Map(folders.map(f=>[f.id,f.data.name]));
  const folderOptions=useMemo(()=>{const out:Array<{id:string;name:string;depth:number}>=[];const walk=(parent:string|null,depth:number,seen:Set<string>)=>{for(const f of folders.filter(x=>x.data.parentId===parent).sort((a,b)=>a.data.sort-b.data.sort||a.data.name.localeCompare(b.data.name))){if(seen.has(f.id))continue;out.push({id:f.id,name:f.data.name,depth});walk(f.id,depth+1,new Set([...seen,f.id]));}};walk(null,0,new Set());return out;},[folders]);
- async function create(event:React.FormEvent){event.preventDefault();const validation=validateSpaceContent({kind,title,description,url,dueDate});if(validation.length){setError(validation.join(" "));return;}const record=makeLocalRecord(kind,WORKSPACE,{title,description,url:url||undefined,dueDate:dueDate||undefined},now());record.recordKey=canonicalRecordKey(record);await saveLocalRecord(record);setTitle("");setDescription("");setUrl("");setDueDate("");setNotice("Saved in this browser. It has not been synced to Muse or another device.");await reload();}
- async function createFolder(event:React.FormEvent){event.preventDefault();if(!newFolder.trim()){setError("Folder name is required.");return;}const id=crypto.randomUUID();const record=migrateRecordV1ToV2({id,kind:"folder",workspaceId:WORKSPACE,ownership:"mwa",hostId:null,revision:null,createdAt:now(),updatedAt:now(),updatedBy:null,provenance:{sourceSystem:"user",sourceId:id,sourceRevision:null,observedAt:now()},syncState:"local-only",archivedAt:null,data:{name:newFolder.trim().slice(0,80),parentId:folderParent||null,sort:folders.length}});record.origin="mwa-space-parity";await saveLocalRecord(record);setNewFolder("");setFolderParent("");setNotice("Folder created locally.");await reload();}
+ async function create(event:FormEvent){event.preventDefault();const validation=validateSpaceContent({kind,title,description,url,dueDate});if(validation.length){setError(validation.join(" "));return;}const record=makeLocalRecord(kind,WORKSPACE,{title,description,url:url||undefined,dueDate:dueDate||undefined},now());record.recordKey=canonicalRecordKey(record);await saveLocalRecord(record);setTitle("");setDescription("");setUrl("");setDueDate("");setNotice("Saved in this browser. It has not been synced to Muse or another device.");await reload();}
+ async function createFolder(event:FormEvent){event.preventDefault();if(!newFolder.trim()){setError("Folder name is required.");return;}const id=crypto.randomUUID();const record=migrateRecordV1ToV2({id,kind:"folder",workspaceId:WORKSPACE,ownership:"mwa",hostId:null,revision:null,createdAt:now(),updatedAt:now(),updatedBy:null,provenance:{sourceSystem:"user",sourceId:id,sourceRevision:null,observedAt:now()},syncState:"local-only",archivedAt:null,data:{name:newFolder.trim().slice(0,80),parentId:folderParent||null,sort:folders.length}});record.origin="mwa-space-parity";await saveLocalRecord(record);setNewFolder("");setFolderParent("");setNotice("Folder created locally.");await reload();}
  async function update(record:SpaceContentRecord,patch:Partial<SpaceContentRecord["data"]>){const next={...record,data:{...record.data,...patch},updatedAt:now()};await saveLocalRecord(next);await reload();}
  async function remove(record:SpaceContentRecord){await removeLocalRecord(WORKSPACE,record.recordKey);setNotice("Local draft deleted.");await reload();}
  return <div className="space-content">
