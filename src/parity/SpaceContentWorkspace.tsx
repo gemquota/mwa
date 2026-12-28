@@ -6,7 +6,9 @@ import type { DataEnvelope } from "../data/types";
 import { makeLocalRecord,validateSpaceContent,visibleContent,type SpaceContentKind,type SpaceContentRecord,type SpaceFolderRecord } from "./spaceContent";
 import "./space-content.css";
 
-const PROFILE_KEY="mwa.local-profile.v1";\nfunction localProfileId(){try{let id=localStorage.getItem(PROFILE_KEY);if(!id){id=crypto.randomUUID();localStorage.setItem(PROFILE_KEY,id);}return id;}catch{return "ephemeral-"+crypto.randomUUID();}}\nconst WORKSPACE="mwa-local-space:"+localProfileId();
+const PROFILE_KEY="mwa.local-profile.v1";
+function localProfileId(){try{let id=localStorage.getItem(PROFILE_KEY);if(!id){id=crypto.randomUUID();localStorage.setItem(PROFILE_KEY,id);}return id;}catch{return "ephemeral-"+crypto.randomUUID();}}
+const WORKSPACE="mwa-local-space:"+localProfileId();
 type Props={section:"ideas"|"goals"|"library"|"feed"|"organise"};
 const configs:Record<Props["section"],{title:string;kinds:SpaceContentKind[];description:string}>={
  ideas:{title:"Ideas",kinds:["idea"],description:"Capture and develop ideas using the Muse Space content model."},
