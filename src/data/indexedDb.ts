@@ -1,5 +1,5 @@
 import type { DataEnvelope, DataSnapshot, MutationEnvelope } from "./types";
-import { mergeSnapshotRecord, migrateMutationV1ToV2, validateEnvelope } from "./migrations";
+import { mergeSnapshotRecord, migrateMutationToV3, validateEnvelope } from "./migrations";
 
 const DATABASE_NAME = "mwa-shared-data";
 const DATABASE_VERSION = 3;
@@ -73,7 +73,7 @@ function openDatabase(): Promise<IDBDatabase> {
           const cursor = outboxCursor.result;
           if (!cursor) return;
           const old = cursor.value as Record<string, unknown>;
-          tx.objectStore(OUTBOX).put(migrateMutationV1ToV2(old as never));
+          tx.objectStore(OUTBOX).put(migrateMutationToV3(old as never));
           cursor.continue();
         };
       }
