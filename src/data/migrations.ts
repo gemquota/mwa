@@ -28,3 +28,16 @@ export function classifyRevision(current:string|null,incoming:string|null):"same
   if(current!==null&&incoming===null)return "unknown";
   return "conflict";
 }
+
+export function mergeSnapshotRecord(current:DataEnvelope|undefined,incoming:DataEnvelope):DataEnvelope {
+ const incomingErrors=validateEnvelope(incoming);
+ if(incomingErrors.length)throw new Error("Incoming record is invalid: "+incomingErrors.join(" "));
+ if(!current)return incoming;
+ if(current.workspaceId!==incoming.workspaceId||current.recordKey!==incoming.recordKey||current.kind!==incoming.kind||current.ownership!==incoming.ownership||current.hostId!==incoming.hostId)throw new Error("Snapshot identity mismatch; refusing to merge records.");
+ if(current.syncState==="pending"||current.syncState==="sending"||current.syncState==="local-only"){
+  if(current.revision!==incoming.revision)return {...current,syncState:"conflict"};
+ }
+ const revision=classifyRevision(current.revision,incoming.revision);
+ if(revision==="conflict"||revision==="unknown")return {...current,syncState:"conflict"};
+ return incoming;
+}
