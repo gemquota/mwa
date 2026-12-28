@@ -1,27 +1,15 @@
-export type RuntimeCapability = "secure_context" | "indexed_db" | "crypto_subtle" | "broadcast_channel" | "resize_observer" | "intersection_observer" | "pointer_events" | "touch_input" | "clipboard_write" | "service_worker" | "reduced_motion";
-export type RuntimeSupport = "supported" | "limited" | "unavailable";
-export interface RuntimeEnvironment { isSecureContext:boolean; indexedDB:boolean; cryptoSubtle:boolean; broadcastChannel:boolean; resizeObserver:boolean; intersectionObserver:boolean; pointerEvents:boolean; touchInput:boolean; clipboardWrite:boolean; serviceWorker:boolean; reducedMotion:boolean; }
-export interface RuntimeCheck { capability:RuntimeCapability; support:RuntimeSupport; required:boolean; detail:string; }
-export interface RuntimeReport { target:"mwa-browser/1"; overall:"ready"|"degraded"|"blocked"; checks:RuntimeCheck[]; checkedAt:string; }
+export type RuntimeCapability="secure_context"|"indexed_db"|"crypto_subtle"|"broadcast_channel"|"resize_observer"|"intersection_observer"|"pointer_events"|"touch_input"|"clipboard_write"|"service_worker";
+export type RuntimeSupport="supported"|"limited"|"unavailable";
+export interface RuntimeEnvironment {isSecureContext:boolean;indexedDB:boolean;cryptoSubtle:boolean;broadcastChannel:boolean;resizeObserver:boolean;intersectionObserver:boolean;pointerEvents:boolean;touchInput:boolean;clipboardWrite:boolean;serviceWorker:boolean;reducedMotion:boolean;}
+export interface RuntimeCheck {capability:RuntimeCapability;support:RuntimeSupport;required:boolean;detail:string;}
+export interface RuntimeReport {target:"mwa-browser/1";overall:"ready"|"degraded"|"blocked";checks:RuntimeCheck[];preferences:{reducedMotion:boolean};checkedAt:string;}
 const required:RuntimeCapability[]=["secure_context","indexed_db","crypto_subtle"];
-const descriptions:Record<RuntimeCapability,string>={
- secure_context:"Secure context is required for cryptographic and privileged browser APIs.",
- indexed_db:"IndexedDB is required for the local workspace cache.",
- crypto_subtle:"Web Crypto subtle API is required for browser-side cryptographic operations.",
- broadcast_channel:"Cross-tab coordination is unavailable; single-tab operation remains possible.",
- resize_observer:"Responsive container observation is unavailable; layout falls back to CSS viewport rules.",
- intersection_observer:"Visibility observation is unavailable; lazy work may run eagerly.",
- pointer_events:"Pointer Events are unavailable; some unified mouse/touch interactions may degrade.",
- touch_input:"No touch input was detected; mouse, keyboard and assistive input remain supported.",
- clipboard_write:"Clipboard writing is unavailable; copy actions must offer a manual fallback.",
- service_worker:"Service workers are unavailable; offline caching and background delivery are unavailable.",
- reduced_motion:"The operating system has not requested reduced motion."
-};
+const descriptions:Record<RuntimeCapability,string>={secure_context:"Secure context is required for cryptographic and privileged browser APIs.",indexed_db:"IndexedDB is required for the local workspace cache.",crypto_subtle:"Web Crypto subtle API is required for browser-side cryptographic operations.",broadcast_channel:"Cross-tab coordination is unavailable; single-tab operation remains possible.",resize_observer:"Responsive container observation is unavailable; layout falls back to CSS viewport rules.",intersection_observer:"Visibility observation is unavailable; lazy work may run eagerly.",pointer_events:"Pointer Events are unavailable; some unified mouse/touch interactions may degrade.",touch_input:"No touch input was detected; mouse, keyboard and assistive input remain supported.",clipboard_write:"Clipboard writing is unavailable; copy actions must offer a manual fallback.",service_worker:"Service workers are unavailable; offline caching and background delivery are unavailable."};
 export function assessRuntime(environment:RuntimeEnvironment,checkedAt=new Date().toISOString()):RuntimeReport {
- const values:Record<RuntimeCapability,boolean>={secure_context:environment.isSecureContext,indexed_db:environment.indexedDB,crypto_subtle:environment.cryptoSubtle,broadcast_channel:environment.broadcastChannel,resize_observer:environment.resizeObserver,intersection_observer:environment.intersectionObserver,pointer_events:environment.pointerEvents,touch_input:environment.touchInput,clipboard_write:environment.clipboardWrite,service_worker:environment.serviceWorker,reduced_motion:environment.reducedMotion};
+ const values:Record<RuntimeCapability,boolean>={secure_context:environment.isSecureContext,indexed_db:environment.indexedDB,crypto_subtle:environment.cryptoSubtle,broadcast_channel:environment.broadcastChannel,resize_observer:environment.resizeObserver,intersection_observer:environment.intersectionObserver,pointer_events:environment.pointerEvents,touch_input:environment.touchInput,clipboard_write:environment.clipboardWrite,service_worker:environment.serviceWorker};
  const checks=(Object.keys(values) as RuntimeCapability[]).map(capability=>{const supported=values[capability];const isRequired=required.includes(capability);return {capability,support:supported?"supported" as const:isRequired?"unavailable" as const:"limited" as const,required:isRequired,detail:descriptions[capability]};});
  const blocked=checks.some(x=>x.required&&x.support==="unavailable");
- return {target:"mwa-browser/1",overall:blocked?"blocked":checks.some(x=>x.support==="limited")?"degraded":"ready",checks,checkedAt};
+ return {target:"mwa-browser/1",overall:blocked?"blocked":checks.some(x=>x.support==="limited")?"degraded":"ready",checks,preferences:{reducedMotion:environment.reducedMotion},checkedAt};
 }
 export function detectRuntimeEnvironment(root:Window=window):RuntimeEnvironment {
  const nav=root.navigator;const css=root.CSS;
