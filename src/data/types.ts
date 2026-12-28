@@ -10,7 +10,7 @@ export type DataOwnership = "mwa" | "muse-host" | "ww-host" | "central-host" | "
 export type SyncState = "synced" | "pending" | "conflict" | "local-only" | "sending" | "failed" | "unknown";
 
 export interface DataProvenance {
-  sourceSystem: "mwa" | "muse" | "ww" | "central" | "user";
+  sourceSystem: "mwa" | "muse" | "ww" | "central" | "provider" | "user";
   sourceId: string;
   sourceRevision?: string | null;
   observedAt: string;
