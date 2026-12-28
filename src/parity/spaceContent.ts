@@ -1,4 +1,5 @@
-import type { DataEnvelope } from "../data/types";\nimport { canonicalRecordKey } from "../data/migrations";
+import type { DataEnvelope } from "../data/types";
+import { canonicalRecordKey } from "../data/migrations";
 export type SpaceContentKind="idea"|"goal"|"connector"|"library-item"|"feed-topic"|"feed-item";
 export type SpaceContentData={title:string;description:string;tags:string[];folderId:string|null;pinned:boolean;archivedAt:string|null;url?:string;status?:string;dueDate?:string;direction?:"inbound"|"outbound"|"bidirectional";sourceId?:string};
 export type SpaceFolderData={name:string;parentId:string|null;sort:number};
