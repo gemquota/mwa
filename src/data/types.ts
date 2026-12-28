@@ -4,16 +4,16 @@
  */
 export type DataEntityKind =
   | "workspace" | "space" | "chat" | "idea" | "goal"
-  | "connector" | "library-item" | "feed-topic" | "feed-item" | "channel" | "work-item" | "project" | "milestone" | "folder";
+  | "connector" | "library-item" | "feed-topic" | "feed-item" | "channel" | "work-item" | "project" | "milestone" | "agent" | "delegation" | "workflow" | "automation" | "task" | "evidence" | "knowledge-document" | "notification" | "event" | "folder";
 
-export type DataOwnership = "mwa" | "muse-host" | "ww-host" | "central-host";
+export type DataOwnership = "mwa" | "muse-host" | "ww-host" | "central-host" | "provider-host";
 export type SyncState = "synced" | "pending" | "conflict" | "local-only" | "sending" | "failed" | "unknown";
 
 export interface DataProvenance {
   sourceSystem: "mwa" | "muse" | "ww" | "central" | "user";
   sourceId: string;
   sourceRevision?: string | null;
-  observedAt: string;
+  observedAt: string;\n  sourceUri?: string | null;\n  sourceActorId?: string | null;
 }
 
 export interface DataEnvelope<T = Record<string, unknown>> {
@@ -57,6 +57,6 @@ export interface DataSnapshot {
   workspaceId: string;
   records: DataEnvelope[];
   receivedAt: string;
-  cursor: string | null;
+  cursor: string | null;\n  schemaVersion?: number;
 }
 
