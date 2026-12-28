@@ -49,3 +49,10 @@ export function migrateMutationToV3(input:LegacyMutation):MutationEnvelope {
 export function mutationDeliveryKey(m:Pick<MutationEnvelope,"workspaceId"|"idempotencyKey"|"entityKind"|"entityId">&Partial<Pick<MutationEnvelope,"ownership"|"hostId">>):string {
  return [m.workspaceId,m.ownership??"mwa",m.hostId??"local",m.entityKind,m.entityId,m.idempotencyKey].map(encodeURIComponent).join("|");
 }
+
+export function stableJson(value:unknown):string {
+ if(value===null||typeof value!=="object")return JSON.stringify(value);
+ if(Array.isArray(value))return "["+value.map(stableJson).join(",")+"]";
+ const entries=Object.entries(value as Record<string,unknown>).sort(([a],[b])=>a.localeCompare(b));
+ return "{"+entries.map(([key,item])=>JSON.stringify(key)+":"+stableJson(item)).join(",")+"}";
+}
