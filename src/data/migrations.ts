@@ -1,7 +1,7 @@
 import type { DataEnvelope, DataProvenance } from "./types";
 
 export const CURRENT_DATA_SCHEMA_VERSION = 2;
-export type LegacyEnvelope = Omit<DataEnvelope,"schemaVersion"|"recordKey"|"deletedAt"|"origin"> & Partial<Pick<DataEnvelope,"schemaVersion"|"recordKey"|"deletedAt"|"origin">>;
+export type LegacyEnvelope = Omit<DataEnvelope,"schemaVersion"|"recordKey"|"deletedAt"|"origin"> & {recordKey?:string} & Partial<Pick<DataEnvelope,"schemaVersion"|"recordKey"|"deletedAt"|"origin">>;
 export function canonicalRecordKey(record:Pick<DataEnvelope,"kind"|"ownership"|"hostId"|"id">):string {
   return [record.ownership,record.hostId??"local",record.kind,record.id].map(encodeURIComponent).join("|");
 }
