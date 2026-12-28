@@ -13,7 +13,9 @@ export interface DataProvenance {
   sourceSystem: "mwa" | "muse" | "ww" | "central" | "user";
   sourceId: string;
   sourceRevision?: string | null;
-  observedAt: string;\n  sourceUri?: string | null;\n  sourceActorId?: string | null;
+  observedAt: string;
+  sourceUri?: string | null;
+  sourceActorId?: string | null;
 }
 
 export interface DataEnvelope<T = Record<string, unknown>> {
@@ -57,6 +59,7 @@ export interface DataSnapshot {
   workspaceId: string;
   records: DataEnvelope[];
   receivedAt: string;
-  cursor: string | null;\n  schemaVersion?: number;
+  cursor: string | null;
+  schemaVersion?: number;
 }
 
