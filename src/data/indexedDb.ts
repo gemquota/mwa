@@ -131,7 +131,18 @@ export async function queueMutation(mutation: MutationEnvelope): Promise<void> {
   const db = await openDatabase();
   try {
     const tx = db.transaction(OUTBOX, "readwrite");
-    tx.objectStore(OUTBOX).add({ ...mutation, status: "queued" });
+    const store = tx.objectStore(OUTBOX);
+    const lookup = store.index("by-idempotency").get([mutation.workspaceId, mutation.idempotencyKey]);
+    lookup.onsuccess = () => {
+      const existing = lookup.result as MutationEnvelope | undefined;
+      if (existing) {
+        if (existing.entityKind !== mutation.entityKind || existing.entityId !== mutation.entityId ||
+            (existing.payloadHash ?? null) !== (mutation.payloadHash ?? null)) tx.abort();
+        return;
+      }
+      store.add({ ...mutation, ownership: mutation.ownership ?? "mwa", hostId: mutation.hostId ?? null,
+        status: "queued", attemptCount: mutation.attemptCount ?? 0, nextAttemptAt: mutation.nextAttemptAt ?? null });
+    };
     await transactionDone(tx);
   } finally {
     db.close();
