@@ -22,7 +22,8 @@ export interface DataEnvelope<T = Record<string, unknown>> {
   workspaceId: string;
   ownership: DataOwnership;
   hostId: string | null;
-  schemaVersion: number;\n  recordKey: string;
+  schemaVersion: number;
+  recordKey: string;
   revision: string | null;
   createdAt: string;
   updatedAt: string;
@@ -43,7 +44,11 @@ export interface MutationEnvelope<T = Record<string, unknown>> {
   idempotencyKey: string;
   createdAt: string;
   payload: T;
-  status: "queued" | "sending" | "conflict" | "rejected" | "sent" | "failed" | "unknown";\n  attemptCount?: number;\n  nextAttemptAt?: string | null;\n  lastErrorCode?: string | null;\n  payloadHash?: string | null;
+  status: "queued" | "sending" | "conflict" | "rejected" | "sent" | "failed" | "unknown";
+  attemptCount?: number;
+  nextAttemptAt?: string | null;
+  lastErrorCode?: string | null;
+  payloadHash?: string | null;
 }
 
 export interface DataSnapshot {
