@@ -1,9 +1,9 @@
 import type { DataEnvelope, DataSnapshot, MutationEnvelope } from "./types";
 
 const DATABASE_NAME = "mwa-shared-data";
-const DATABASE_VERSION = 1;
-const RECORDS = "records";
-const OUTBOX = "outbox";
+const DATABASE_VERSION = 2;
+const LEGACY_RECORDS = "records";\nconst RECORDS = "records_v2";
+const LEGACY_OUTBOX = "outbox";\nconst OUTBOX = "outbox_v2";
 const METADATA = "metadata";
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -12,21 +12,59 @@ function openDatabase(): Promise<IDBDatabase> {
   }
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = (event) => {
       const db = request.result;
+      const tx = request.transaction!;
+      if (!db.objectStoreNames.contains(LEGACY_RECORDS)) {
+        const legacy = db.createObjectStore(LEGACY_RECORDS, { keyPath: ["workspaceId", "id"] });
+        legacy.createIndex("by-workspace", "workspaceId", { unique: false });
+      }
+      if (!db.objectStoreNames.contains(LEGACY_OUTBOX)) {
+        const legacy = db.createObjectStore(LEGACY_OUTBOX, { keyPath: "id" });
+        legacy.createIndex("by-workspace", "workspaceId", { unique: false });
+      }
       if (!db.objectStoreNames.contains(RECORDS)) {
-        const store = db.createObjectStore(RECORDS, { keyPath: ["workspaceId", "id"] });
+        const store = db.createObjectStore(RECORDS, { keyPath: ["workspaceId", "recordKey"] });
         store.createIndex("by-workspace", "workspaceId", { unique: false });
         store.createIndex("by-kind", ["workspaceId", "kind"], { unique: false });
         store.createIndex("by-updated", ["workspaceId", "updatedAt"], { unique: false });
+        store.createIndex("by-source", ["workspaceId", "provenance.sourceSystem"], { unique: false });
       }
       if (!db.objectStoreNames.contains(OUTBOX)) {
-        const store = db.createObjectStore(OUTBOX, { keyPath: "id" });
+        const store = db.createObjectStore(OUTBOX, { keyPath: ["workspaceId", "id"] });
         store.createIndex("by-workspace", "workspaceId", { unique: false });
         store.createIndex("by-status", ["workspaceId", "status"], { unique: false });
+        store.createIndex("by-entity", ["workspaceId", "entityKind", "entityId"], { unique: false });
+        store.createIndex("by-idempotency", ["workspaceId", "idempotencyKey"], { unique: false });
       }
-      if (!db.objectStoreNames.contains(METADATA)) {
-        db.createObjectStore(METADATA, { keyPath: "key" });
+      if (!db.objectStoreNames.contains(METADATA)) db.createObjectStore(METADATA, { keyPath: "key" });
+      if ((event as IDBVersionChangeEvent).oldVersion < 2) {
+        const recordCursor = tx.objectStore(LEGACY_RECORDS).openCursor();
+        recordCursor.onsuccess = () => {
+          const cursor = recordCursor.result;
+          if (!cursor) return;
+          const old = cursor.value as Record<string, unknown>;
+          const ownership = (old.ownership as string) || "mwa";
+          const hostId = (old.hostId as string | null) ?? null;
+          const kind = String(old.kind ?? "space");
+          const id = String(old.id ?? "");
+          const recordKey = [ownership,hostId??"local",kind,id].map(encodeURIComponent).join("|");
+          const updatedAt = String(old.updatedAt ?? new Date(0).toISOString());
+          const record = { ...old, ownership, hostId, recordKey, schemaVersion: 2,
+            deletedAt: (old.deletedAt as string|null) ?? null,
+            origin: (old.origin as string) ?? "legacy-migration",
+            provenance: old.provenance ?? { sourceSystem:"user",sourceId:id,sourceRevision:null,observedAt:updatedAt } };
+          tx.objectStore(RECORDS).put(record);
+          cursor.continue();
+        };
+        const outboxCursor = tx.objectStore(LEGACY_OUTBOX).openCursor();
+        outboxCursor.onsuccess = () => {
+          const cursor = outboxCursor.result;
+          if (!cursor) return;
+          const old = cursor.value as Record<string, unknown>;
+          tx.objectStore(OUTBOX).put({ ...old, attemptCount: Number(old.attemptCount ?? 0), nextAttemptAt: old.nextAttemptAt ?? null, lastErrorCode: old.lastErrorCode ?? null, payloadHash: old.payloadHash ?? null });
+          cursor.continue();
+        };
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -113,7 +151,7 @@ export async function readQueuedMutations(workspaceId: string): Promise<Mutation
 export async function clearWorkspaceCache(workspaceId: string): Promise<void> {
   const db = await openDatabase();
   try {
-    const tx = db.transaction([RECORDS, OUTBOX, METADATA], "readwrite");
+    const tx = db.transaction([RECORDS, OUTBOX, LEGACY_RECORDS, LEGACY_OUTBOX, METADATA], "readwrite");
     const records = tx.objectStore(RECORDS).index("by-workspace");
     const outbox = tx.objectStore(OUTBOX).index("by-workspace");
     for (const index of [records, outbox]) {
@@ -123,9 +161,20 @@ export async function clearWorkspaceCache(workspaceId: string): Promise<void> {
         if (cursor) { cursor.delete(); cursor.continue(); }
       };
     }
-    tx.objectStore(METADATA).delete(`snapshot:${workspaceId}`);
+    for (const name of [LEGACY_RECORDS, LEGACY_OUTBOX]) {\n      const legacyIndex = tx.objectStore(name).index("by-workspace");\n      const request = legacyIndex.openKeyCursor(IDBKeyRange.only(workspaceId));\n      request.onsuccess = () => { const cursor=request.result; if(cursor){cursor.delete();cursor.continue();} };\n    }\n    tx.objectStore(METADATA).delete(`snapshot:${workspaceId}`);
     await transactionDone(tx);
   } finally {
     db.close();
   }
+}
+
+export async function saveLocalRecord(record: DataEnvelope): Promise<void> {
+  const db=await openDatabase();
+  try { const tx=db.transaction(RECORDS,"readwrite"); tx.objectStore(RECORDS).put(record); await transactionDone(tx); }
+  finally { db.close(); }
+}
+export async function removeLocalRecord(workspaceId:string,recordKey:string):Promise<void> {
+  const db=await openDatabase();
+  try { const tx=db.transaction(RECORDS,"readwrite"); tx.objectStore(RECORDS).delete([workspaceId,recordKey]); await transactionDone(tx); }
+  finally { db.close(); }
 }
