@@ -1,11 +1,11 @@
 import type { DataEnvelope, DataProvenance, MutationEnvelope } from "./types";
 
-export const CURRENT_DATA_SCHEMA_VERSION = 2;
+export const CURRENT_DATA_SCHEMA_VERSION = 3;
 export type LegacyEnvelope = Omit<DataEnvelope,"schemaVersion"|"recordKey"|"deletedAt"|"origin"> & {recordKey?:string} & Partial<Pick<DataEnvelope,"schemaVersion"|"recordKey"|"deletedAt"|"origin">>;
 export function canonicalRecordKey(record:Pick<DataEnvelope,"kind"|"ownership"|"hostId"|"id">):string {
   return [record.ownership,record.hostId??"local",record.kind,record.id].map(encodeURIComponent).join("|");
 }
-export function migrateRecordV1ToV2(input:LegacyEnvelope):DataEnvelope {
+export function migrateRecordV1ToV3(input:LegacyEnvelope):DataEnvelope {
   const provenance:DataProvenance=input.provenance??{sourceSystem:"user",sourceId:input.id,sourceRevision:null,observedAt:input.updatedAt};
   const ownership=input.ownership??"mwa";
   const migrated:DataEnvelope={...input,ownership,hostId:input.hostId??null,provenance,schemaVersion:CURRENT_DATA_SCHEMA_VERSION,recordKey:"",deletedAt:input.deletedAt??null,origin:input.origin??"legacy-migration"};
@@ -43,7 +43,7 @@ export function mergeSnapshotRecord(current:DataEnvelope|undefined,incoming:Data
 }
 
 export type LegacyMutation = MutationEnvelope & Partial<Pick<MutationEnvelope,"attemptCount"|"nextAttemptAt"|"lastErrorCode"|"payloadHash"|"ownership"|"hostId"|"actorId"|"lastAttemptAt"|"sentAt"|"resolvedAt">>;
-export function migrateMutationV1ToV2(input:LegacyMutation):MutationEnvelope {
+export function migrateMutationToV3(input:LegacyMutation):MutationEnvelope {
  return {...input,ownership:input.ownership??"mwa",hostId:input.hostId??"local",attemptCount:Math.max(0,Number(input.attemptCount??0)),nextAttemptAt:input.nextAttemptAt??null,lastErrorCode:input.lastErrorCode??null,payloadHash:input.payloadHash??null};
 }
 export function mutationDeliveryKey(m:Pick<MutationEnvelope,"workspaceId"|"idempotencyKey"|"entityKind"|"entityId">&Partial<Pick<MutationEnvelope,"ownership"|"hostId">>):string {
