@@ -1,5 +1,5 @@
 import type { DataEnvelope, DataSnapshot, MutationEnvelope } from "./types";
-import { mergeSnapshotRecord, migrateMutationToV3, validateEnvelope } from "./migrations";
+import { mergeSnapshotRecord, migrateMutationToV3, stableJson, validateEnvelope } from "./migrations";
 
 const DATABASE_NAME = "mwa-shared-data";
 const DATABASE_VERSION = 3;
@@ -151,7 +151,7 @@ export async function queueMutation(mutation: MutationEnvelope): Promise<void> {
       if (existing) {
         if (existing.entityKind !== mutation.entityKind || existing.entityId !== mutation.entityId ||
             (existing.payloadHash ?? null) !== (mutation.payloadHash ?? null) ||
-            JSON.stringify(existing.payload) !== JSON.stringify(mutation.payload)) tx.abort();
+            stableJson(existing.payload) !== stableJson(mutation.payload)) tx.abort();
         return;
       }
       store.add({ ...mutation, ownership, hostId,
