@@ -1,4 +1,4 @@
-import type { DataEnvelope, DataSnapshot, MutationEnvelope } from "./types";
+import type { DataEnvelope, DataSnapshot, MutationEnvelope } from "./types";\nimport { mergeSnapshotRecord, validateEnvelope } from "./migrations";
 
 const DATABASE_NAME = "mwa-shared-data";
 const DATABASE_VERSION = 2;
@@ -91,7 +91,7 @@ export async function cacheSnapshot(snapshot: DataSnapshot): Promise<void> {
         tx.abort();
         throw new Error("Snapshot contains a record from a different workspace.");
       }
-      records.put({ ...record, syncState: "synced" satisfies DataEnvelope["syncState"] });
+      const errors=validateEnvelope(record);\n      if(errors.length){tx.abort();throw new Error("Snapshot record rejected: "+errors.join(" "));}\n      const existing=records.get([record.workspaceId,record.recordKey]);\n      existing.onsuccess=()=>{try{records.put(mergeSnapshotRecord(existing.result as DataEnvelope|undefined,{...record,syncState:"synced"}));}catch(error){tx.abort();throw error;}};
     }
     tx.objectStore(METADATA).put({
       key: `snapshot:${snapshot.workspaceId}`,
@@ -170,7 +170,7 @@ export async function clearWorkspaceCache(workspaceId: string): Promise<void> {
 
 export async function saveLocalRecord(record: DataEnvelope): Promise<void> {
   const db=await openDatabase();
-  try { const tx=db.transaction(RECORDS,"readwrite"); tx.objectStore(RECORDS).put(record); await transactionDone(tx); }
+  try { const errors=validateEnvelope(record); if(errors.length)throw new Error("Local record rejected: "+errors.join(" ")); const tx=db.transaction(RECORDS,"readwrite"); tx.objectStore(RECORDS).put(record); await transactionDone(tx); }
   finally { db.close(); }
 }
 export async function removeLocalRecord(workspaceId:string,recordKey:string):Promise<void> {
