@@ -8,7 +8,7 @@ export type SpaceFolderRecord=DataEnvelope<SpaceFolderData>;
 export function normalizeTitle(value:string):string{return value.trim().replace(/\s+/g," ").slice(0,160);}
 export function validateSpaceContent(input:{kind:SpaceContentKind;title:string;description:string;url?:string;dueDate?:string}):string[]{
  const errors:string[]=[];if(!normalizeTitle(input.title))errors.push("A title is required.");
- if(input.description.length>12000)errors.push("Description exceeds 12,000 characters.");
+ if((input.description??"").length>12000)errors.push("Description exceeds 12,000 characters.");
  if(input.url){try{const u=new URL(input.url);if(!["https:","http:"].includes(u.protocol))errors.push("Only HTTP(S) links are supported.");}catch{errors.push("Enter a valid absolute URL.");}}
  if(input.dueDate&&!/^\d{4}-\d{2}-\d{2}$/.test(input.dueDate))errors.push("Due date must use YYYY-MM-DD.");
  return errors;
