@@ -1,6 +1,6 @@
 # Validation and release gates
 
-`src/release/readiness.ts` defines the mandatory production gates: CI, authentication/authorization, durable persistence and backup/restore, Muse/WW/Central host round trips, security/privacy, desktop/Android device acceptance, monitoring/alerting and rollback rehearsal. Release readiness is false until every required gate passes with evidence. Duplicate gate IDs invalidate the assessment.
+`src/release/readiness.ts` defines mandatory gates for CI, authentication/authorization, durable persistence and backup/restore, Muse/WW/Central host round trips, security/privacy, performance, reliability, desktop/Android device acceptance, accessibility, monitoring/alerting and rollback rehearsal. A required gate cannot pass on status alone: it must include an HTTPS evidence URI, capture timestamp, accountable operator, environment and a 40–64 character commit SHA. Malformed gate definitions and duplicate IDs fail closed. The client assessor records a decision; it is not an evidence store or deployment authorization service.
 
 ## Required commands
 
