@@ -12,6 +12,6 @@ export function assessRuntime(environment:RuntimeEnvironment,checkedAt=new Date(
  return {target:"mwa-browser/1",overall:blocked?"blocked":checks.some(x=>x.support==="limited")?"degraded":"ready",checks,preferences:{reducedMotion:environment.reducedMotion},checkedAt};
 }
 export function detectRuntimeEnvironment(root:Window & typeof globalThis=window as Window & typeof globalThis):RuntimeEnvironment {
- const nav=root.navigator;const css=root.CSS;
- return {isSecureContext:root.isSecureContext,indexedDB:typeof root.indexedDB!=="undefined",cryptoSubtle:typeof root.crypto?.subtle!=="undefined",broadcastChannel:typeof root.BroadcastChannel!=="undefined",resizeObserver:typeof root.ResizeObserver!=="undefined",intersectionObserver:typeof root.IntersectionObserver!=="undefined",pointerEvents:typeof root.PointerEvent!=="undefined",touchInput:(nav.maxTouchPoints??0)>0||"ontouchstart" in root,clipboardWrite:typeof nav.clipboard?.writeText==="function",serviceWorker:"serviceWorker" in nav,reducedMotion:css?.media?.("(prefers-reduced-motion: reduce)").matches??false};
+ const nav=root.navigator;
+ return {isSecureContext:root.isSecureContext,indexedDB:typeof root.indexedDB!=="undefined",cryptoSubtle:typeof root.crypto?.subtle!=="undefined",broadcastChannel:typeof root.BroadcastChannel!=="undefined",resizeObserver:typeof root.ResizeObserver!=="undefined",intersectionObserver:typeof root.IntersectionObserver!=="undefined",pointerEvents:typeof root.PointerEvent!=="undefined",touchInput:(nav.maxTouchPoints??0)>0||"ontouchstart" in root,clipboardWrite:typeof nav.clipboard?.writeText==="function",serviceWorker:"serviceWorker" in nav,reducedMotion:root.matchMedia("(prefers-reduced-motion: reduce)").matches};
 }
