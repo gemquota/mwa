@@ -1,9 +1,12 @@
-import type { DataEnvelope, DataSnapshot, MutationEnvelope } from "./types";\nimport { mergeSnapshotRecord, validateEnvelope } from "./migrations";
+import type { DataEnvelope, DataSnapshot, MutationEnvelope } from "./types";
+import { mergeSnapshotRecord, validateEnvelope } from "./migrations";
 
 const DATABASE_NAME = "mwa-shared-data";
 const DATABASE_VERSION = 2;
-const LEGACY_RECORDS = "records";\nconst RECORDS = "records_v2";
-const LEGACY_OUTBOX = "outbox";\nconst OUTBOX = "outbox_v2";
+const LEGACY_RECORDS = "records";
+const RECORDS = "records_v2";
+const LEGACY_OUTBOX = "outbox";
+const OUTBOX = "outbox_v2";
 const METADATA = "metadata";
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -91,7 +94,10 @@ export async function cacheSnapshot(snapshot: DataSnapshot): Promise<void> {
         tx.abort();
         throw new Error("Snapshot contains a record from a different workspace.");
       }
-      const errors=validateEnvelope(record);\n      if(errors.length){tx.abort();throw new Error("Snapshot record rejected: "+errors.join(" "));}\n      const existing=records.get([record.workspaceId,record.recordKey]);\n      existing.onsuccess=()=>{try{records.put(mergeSnapshotRecord(existing.result as DataEnvelope|undefined,{...record,syncState:"synced"}));}catch(error){tx.abort();throw error;}};
+      const errors=validateEnvelope(record);
+      if(errors.length){tx.abort();throw new Error("Snapshot record rejected: "+errors.join(" "));}
+      const existing=records.get([record.workspaceId,record.recordKey]);
+      existing.onsuccess=()=>{try{records.put(mergeSnapshotRecord(existing.result as DataEnvelope|undefined,{...record,syncState:"synced"}));}catch{tx.abort();}};
     }
     tx.objectStore(METADATA).put({
       key: `snapshot:${snapshot.workspaceId}`,
@@ -161,7 +167,12 @@ export async function clearWorkspaceCache(workspaceId: string): Promise<void> {
         if (cursor) { cursor.delete(); cursor.continue(); }
       };
     }
-    for (const name of [LEGACY_RECORDS, LEGACY_OUTBOX]) {\n      const legacyIndex = tx.objectStore(name).index("by-workspace");\n      const request = legacyIndex.openKeyCursor(IDBKeyRange.only(workspaceId));\n      request.onsuccess = () => { const cursor=request.result; if(cursor){cursor.delete();cursor.continue();} };\n    }\n    tx.objectStore(METADATA).delete(`snapshot:${workspaceId}`);
+    for (const name of [LEGACY_RECORDS, LEGACY_OUTBOX]) {
+      const legacyIndex = tx.objectStore(name).index("by-workspace");
+      const request = legacyIndex.openKeyCursor(IDBKeyRange.only(workspaceId));
+      request.onsuccess = () => { const cursor=request.result; if(cursor){cursor.delete();cursor.continue();} };
+    }
+    tx.objectStore(METADATA).delete(`snapshot:${workspaceId}`);
     await transactionDone(tx);
   } finally {
     db.close();
