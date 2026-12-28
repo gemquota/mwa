@@ -8,6 +8,6 @@ Acceptance still outstanding: native Android source/runtime parity audit, live M
 
 ## Pass 44 — architecture/data model corrections
 
-The old local record key could collide when different hosts reused an entity ID. Schema v2 introduces deterministic ownership/host/kind identity, tombstones distinct from archive, richer provenance and delivery states, a composite workspace-scoped outbox key, migration preservation and conservative conflict handling.
+The old local record key could collide when different hosts reused an entity ID. IndexedDB schema v3 introduces deterministic ownership/host/kind identity, tombstones distinct from archive, richer provenance and delivery states, a composite workspace-scoped outbox key, migration preservation and conservative conflict handling.
 
 Acceptance still outstanding: real browser upgrade from v1 IndexedDB fixtures, backend schema/migration coordination, server-side transactional outbox, cross-host conflict resolution and backup/restore rehearsal.
