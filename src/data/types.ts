@@ -48,6 +48,12 @@ export interface MutationEnvelope<T = Record<string, unknown>> {
   idempotencyKey: string;
   createdAt: string;
   payload: T;
+  ownership?: DataOwnership;
+  hostId?: string | null;
+  actorId?: string | null;
+  lastAttemptAt?: string | null;
+  sentAt?: string | null;
+  resolvedAt?: string | null;
   status: "queued" | "sending" | "conflict" | "rejected" | "sent" | "failed" | "unknown";
   attemptCount?: number;
   nextAttemptAt?: string | null;
