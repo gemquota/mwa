@@ -10,15 +10,25 @@ MWA is the primary web product. It is a browser-native web port of the Muse Spac
 
 ## Current implementation
 
-The browser shell includes Muse Space navigation, workspace/settings/chat/agent invocation surfaces, host registration, WW health/runtime and model-only Gemini review, Central/orchestration panels, execution trace and sync protocols, multi-agent DAG planning, integration resilience policies, an MCP server registry, automation definitions and project/milestone/task models. Connectors, Work and Projects expose local draft workspaces. These are UI clients and contracts, not durable services. The MWA API/backend, native Muse bridge, Central receiver, MCP transport and credential vault, durable scheduler/retry workers, shared project persistence, WW full-tool/RAB bridge and live reciprocal authentication are not yet deployed or verified.
+The browser shell includes Muse Space navigation, workspace/settings/chat/agent invocation surfaces, host registration, WW health/runtime and model-only Gemini review, Central/orchestration panels, execution trace and sync protocols, multi-agent DAG planning, integration resilience policies, an MCP server registry, automation definitions and project/milestone/task models.
 
-See [Central and orchestration integration](docs/CENTRAL-AND-ORCHESTRATION.md) for endpoint contracts, security boundaries and acceptance gaps.
+Pass 43 adds browser-local IndexedDB content workspaces for Ideas, Goals, Feed, Library and Organise, including search, pin/archive, nested folders and local draft CRUD. These drafts are explicitly browser-profile-local, not shared or synced. Pass 44 upgrades the IndexedDB data model to schema v3 with host-qualified record identity, migration preservation, destination-scoped idempotency and conservative conflict handling.
+
+These are browser clients and local persistence contracts, not deployed backend services. The MWA API/backend, native Muse bridge, Central receiver, MCP transport and credential vault, durable scheduler/retry workers, shared project persistence, WW full-tool/RAB bridge and live reciprocal authentication are not yet deployed or verified. Real browser migration fixtures, backend schema adoption and physical device acceptance remain open.
+
+## Architecture and acceptance contracts
+
+- [Canonical data schema v3](docs/CANONICAL-DATA-SCHEMA-V3.md)
+- [Muse Space parity implementation](docs/MUSE-SPACE-PARITY-IMPLEMENTATION.md)
+- [Pass 43–44 acceptance record](docs/PASS-43-44-ACCEPTANCE.md)
+- [Central and orchestration integration](docs/CENTRAL-AND-ORCHESTRATION.md)
 
 ## Development
 
 - `bun install`
 - `bun run dev`
+- `bun test`
 - `bun run typecheck`
 - `bun run build`
 
-The shell is intentionally independent of the Muse-host-only `@hatch/space-sdk`. Browser-native implementations and delegated host operations will be added behind explicit adapters.
+The shell is intentionally independent of the Muse-host-only `@hatch/space-sdk`. Browser-native implementations and delegated host operations are separated behind explicit adapters.
