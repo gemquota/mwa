@@ -147,7 +147,7 @@ export async function queueMutation(mutation: MutationEnvelope): Promise<void> {
       const existing = lookup.result as MutationEnvelope | undefined;
       if (existing) {
         if (existing.entityKind !== mutation.entityKind || existing.entityId !== mutation.entityId ||
-            (existing.payloadHash ?? null) !== (mutation.payloadHash ?? null)) tx.abort();
+            (existing.payloadHash ?? null) !== (mutation.payloadHash ?? null) ||\n            JSON.stringify(existing.payload) !== JSON.stringify(mutation.payload)) tx.abort();
         return;
       }
       store.add({ ...mutation, ownership, hostId,
