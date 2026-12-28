@@ -16,7 +16,7 @@ Pass 43 adds browser-local IndexedDB content workspaces for Ideas, Goals, Feed, 
 
 These are browser clients and local persistence contracts, not deployed backend services. The MWA API/backend, native Muse bridge, Central receiver, MCP transport and credential vault, durable scheduler/retry workers, shared project persistence, WW full-tool/RAB bridge and live reciprocal authentication are not yet deployed or verified. Real browser migration fixtures, backend schema adoption and physical device acceptance remain open.
 
-Latest MWA CI [run 52199862935](https://github.com/gemquota/mwa/actions/runs/52199862935) passed 71 tests across 14 files (115 assertions), TypeScript typecheck and Vite production build at tested revision `e972d0775f095f9cff4a2b3c3e7b3aca633d2afe`. This verifies the client code and deterministic migration helpers, not a real browser database upgrade or live host integration.
+Latest MWA CI [run 52199989287](https://github.com/gemquota/mwa/actions/runs/52199989287) passed 71 tests across 14 files (115 assertions), TypeScript typecheck and Vite production build at tested revision `940909e0b19afd6ea9de809063eee001f5cad685`. This verifies the client code and deterministic migration helpers, not a real browser database upgrade or live host integration.
 
 ## Architecture and acceptance contracts
 
