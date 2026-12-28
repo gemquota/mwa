@@ -44,7 +44,7 @@ export function mergeSnapshotRecord(current:DataEnvelope|undefined,incoming:Data
 
 export type LegacyMutation = MutationEnvelope & Partial<Pick<MutationEnvelope,"attemptCount"|"nextAttemptAt"|"lastErrorCode"|"payloadHash"|"ownership"|"hostId"|"actorId"|"lastAttemptAt"|"sentAt"|"resolvedAt">>;
 export function migrateMutationV1ToV2(input:LegacyMutation):MutationEnvelope {
- return {...input,ownership:input.ownership??"mwa",hostId:input.hostId??null,attemptCount:Math.max(0,Number(input.attemptCount??0)),nextAttemptAt:input.nextAttemptAt??null,lastErrorCode:input.lastErrorCode??null,payloadHash:input.payloadHash??null};
+ return {...input,ownership:input.ownership??"mwa",hostId:input.hostId??"local",attemptCount:Math.max(0,Number(input.attemptCount??0)),nextAttemptAt:input.nextAttemptAt??null,lastErrorCode:input.lastErrorCode??null,payloadHash:input.payloadHash??null};
 }
 export function mutationDeliveryKey(m:Pick<MutationEnvelope,"workspaceId"|"idempotencyKey"|"entityKind"|"entityId">&Partial<Pick<MutationEnvelope,"ownership"|"hostId">>):string {
  return [m.workspaceId,m.ownership??"mwa",m.hostId??"local",m.entityKind,m.entityId,m.idempotencyKey].map(encodeURIComponent).join("|");
