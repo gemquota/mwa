@@ -22,11 +22,11 @@ export function validateDelegationRequest(value:unknown):value is DelegationRequ
 export function validateDelegationReceipt(value:unknown):value is DelegationReceipt {
  if(!object(value))return false;const x=value;
  if(x.protocol!==MWA_INTEGRATION_PROTOCOL||typeof x.requestId!=="string"||!id.test(x.requestId)||typeof x.hostId!=="string"||!id.test(x.hostId)||typeof x.operationId!=="string"||!id.test(x.operationId)||!["accepted","running","succeeded","failed","unknown","verified"].includes(String(x.state))||!iso(x.acceptedAt))return false;
- return x.state!=="verified"||(typeof x.evidenceUri==="string"&&x.evidenceUri.trim().length>0);
+ return x.state!=="verified";
 }
 export function validateHostEvent(value:unknown):value is HostEvent {
  if(!object(value))return false;const x=value;
  if(x.protocol!==MWA_INTEGRATION_PROTOCOL||typeof x.eventId!=="string"||!id.test(x.eventId)||typeof x.hostId!=="string"||!id.test(x.hostId)||typeof x.operationId!=="string"||!id.test(x.operationId)||!Number.isSafeInteger(x.sequence)||(x.sequence as number)<1||!["state","evidence","verification"].includes(String(x.type))||!["accepted","running","succeeded","failed","unknown","verified"].includes(String(x.state))||!iso(x.occurredAt)||!object(x.payload))return false;
- if(x.type==="verification")return x.state==="verified"&&typeof x.payload.evidenceUri==="string"&&!!x.payload.evidenceUri.trim()&&typeof x.payload.verifierId==="string"&&id.test(x.payload.verifierId);
+ if(x.type==="verification")return x.state==="verified"&&typeof x.payload.evidenceUri==="string"&&!!x.payload.evidenceUri.trim()&&typeof x.payload.executorId==="string"&&id.test(x.payload.executorId)&&typeof x.payload.verifierId==="string"&&id.test(x.payload.verifierId)&&x.payload.verifierId!==x.payload.executorId;
  return x.state!=="verified";
 }
