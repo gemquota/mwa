@@ -18,8 +18,8 @@ export function federateKnowledge(query:KnowledgeQuery,sources:KnowledgeSource[]
  const allowed=new Map(sources.filter(s=>s.enabled&&s.workspaceId===query.workspaceId&&validateKnowledgeSource(s).length===0).map(s=>[s.id,s]));
  const results=hits.filter(h=>{
   const s=allowed.get(h.sourceId);
-  return !!s&&h.workspaceId===query.workspaceId&&h.allowedActorIds.includes(query.actorId)&&
-   h.id.trim().length>0&&h.title.toLocaleLowerCase().includes(q)||!!s&&h.workspaceId===query.workspaceId&&h.allowedActorIds.includes(query.actorId)&&h.excerpt.toLocaleLowerCase().includes(q);
+  return !!s&&h.workspaceId===query.workspaceId&&h.allowedActorIds.includes(query.actorId)&&citationIsGrounded(h)&&
+   h.id.trim().length>0&&(h.title.toLocaleLowerCase().includes(q)||h.excerpt.toLocaleLowerCase().includes(q));
  }).map(h=>{
   const s=allowed.get(h.sourceId)!;const observed=Date.parse(h.observedAt);const ageSeconds=validDate(h.observedAt)?Math.max(0,Math.floor((now-observed)/1000)):Number.MAX_SAFE_INTEGER;
   return {...h,stale:ageSeconds>s.maxAgeSeconds,ageSeconds,citationLabel:`${s.label} · ${h.id}`};
